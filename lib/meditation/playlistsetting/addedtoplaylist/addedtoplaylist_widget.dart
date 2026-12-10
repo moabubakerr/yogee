@@ -74,28 +74,28 @@ class _AddedtoplaylistWidgetState extends State<AddedtoplaylistWidget> {
 
           final containerPlaylistsRecord = snapshot.data!;
 
+          // CR: no white outline, smaller footprint than before.
           return Container(
-            width: 330.0,
+            width: 290.0,
             decoration: BoxDecoration(
-              color: Color(0xD8000000),
+              color: Color(0xE6000000),
               boxShadow: [
                 BoxShadow(
                   blurRadius: 24.0,
-                  color: Color(0x2CF1B2F0),
+                  color: Color(0x1AF1B2F0),
                   offset: Offset(
                     0.0,
                     2.0,
                   ),
-                  spreadRadius: 3.0,
                 )
               ],
               borderRadius: BorderRadius.circular(20.0),
               border: Border.all(
-                color: Color(0xFF939393),
+                color: Color(0x1FFFFFFF),
               ),
             ),
             child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(24.0, 8.0, 24.0, 24.0),
+              padding: EdgeInsetsDirectional.fromSTEB(20.0, 8.0, 20.0, 20.0),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -147,8 +147,8 @@ class _AddedtoplaylistWidgetState extends State<AddedtoplaylistWidget> {
                                 borderRadius: BorderRadius.circular(0.0),
                                 child: NetImage(
                                   rowSongsRecord.songCoverImage,
-                                  width: 70.0,
-                                  height: 70.0,
+                                  width: 56.0,
+                                  height: 56.0,
                                   fit: BoxFit.cover,
                                 ),
                               ),
@@ -240,79 +240,17 @@ class _AddedtoplaylistWidgetState extends State<AddedtoplaylistWidget> {
                                       .fontStyle,
                                 ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.max,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'to ',
-                            textAlign: TextAlign.center,
-                            style:
-                                FlutterFlowTheme.of(context).bodyLarge.override(
-                                      font: GoogleFonts.manrope(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyLarge
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyLarge
-                                            .fontStyle,
-                                      ),
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyLarge
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyLarge
-                                          .fontStyle,
-                                    ),
-                          ),
-                          Text(
-                            containerPlaylistsRecord.playlistName,
-                            textAlign: TextAlign.center,
-                            style:
-                                FlutterFlowTheme.of(context).bodyLarge.override(
-                                      font: GoogleFonts.manrope(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyLarge
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyLarge
-                                            .fontStyle,
-                                      ),
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyLarge
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyLarge
-                                          .fontStyle,
-                                    ),
-                          ),
-                          Text(
-                            ' Playlist:',
-                            textAlign: TextAlign.center,
-                            style:
-                                FlutterFlowTheme.of(context).bodyLarge.override(
-                                      font: GoogleFonts.manrope(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyLarge
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyLarge
-                                            .fontStyle,
-                                      ),
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyLarge
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyLarge
-                                          .fontStyle,
-                                    ),
-                          ),
-                        ],
+                      // CR: one wrapping line, playlist name in quotes, as in
+                      // the mockup ("to 'Sleep Well' playlist").
+                      Text(
+                        "to '${containerPlaylistsRecord.playlistName}' playlist",
+                        textAlign: TextAlign.center,
+                        style: FlutterFlowTheme.of(context).bodyMedium.override(
+                              font: GoogleFonts.manrope(),
+                              letterSpacing: 0.0,
+                            ),
                       ),
-                    ].divide(SizedBox(height: 8.0)),
+                    ].divide(SizedBox(height: 4.0)),
                   ),
                   Padding(
                     padding:

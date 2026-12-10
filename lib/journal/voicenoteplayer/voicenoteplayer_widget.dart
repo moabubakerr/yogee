@@ -53,13 +53,32 @@ class _VoicenoteplayerWidgetState extends State<VoicenoteplayerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional(0.0, 0.0),
+    // CR: lay the player out from the top of the screen (logo, Back, card)
+    // instead of floating it in the middle.
+    return SizedBox(
+      width: double.infinity,
+      height: MediaQuery.sizeOf(context).height,
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+            24.0, MediaQuery.paddingOf(context).top + 16.0, 24.0, 0.0),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          // CR: Meister logo, same placement as the Journal page.
+          Align(
+            alignment: AlignmentDirectional(1.0, 0.0),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8.0),
+              child: Image.asset(
+                'assets/images/journal.png',
+                width: 250.0,
+                height: 50.0,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
           Row(
             mainAxisSize: MainAxisSize.max,
             children: [
@@ -120,22 +139,17 @@ class _VoicenoteplayerWidgetState extends State<VoicenoteplayerWidget> {
                 final containerWrittenNoteRecord = snapshot.data!;
 
                 return Container(
-                  width: 325.0,
-                  height: 260.0,
+                  width: double.infinity,
+                  height: 280.0,
+                  // CR: no large shadow gradient under the card; a faint
+                  // soft outline instead.
                   decoration: BoxDecoration(
                     color: Color(0xAE000000),
-                    boxShadow: [
-                      BoxShadow(
-                        blurRadius: 20.0,
-                        color: Color(0x42F1B2F0),
-                        offset: Offset(
-                          0.0,
-                          17.0,
-                        ),
-                        spreadRadius: 5.0,
-                      )
-                    ],
                     borderRadius: BorderRadius.circular(50.0),
+                    border: Border.all(
+                      color: Color(0x1FFFFFFF),
+                      width: 1.0,
+                    ),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.max,
@@ -143,7 +157,8 @@ class _VoicenoteplayerWidgetState extends State<VoicenoteplayerWidget> {
                       Align(
                         alignment: AlignmentDirectional(0.0, -1.0),
                         child: Container(
-                          height: 80.0,
+                          // CR: narrower top bar.
+                          height: 64.0,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [Color(0xFF4B3C4C), Color(0xFF5E4B60)],
@@ -166,30 +181,29 @@ class _VoicenoteplayerWidgetState extends State<VoicenoteplayerWidget> {
                                 ),
                                 child: Image.asset(
                                   'assets/images/Abstract_Shape_55_(white_on_transparent).png',
-                                  width: 80.0,
+                                  width: 64.0,
                                   fit: BoxFit.cover,
                                 ),
                               ),
                               Expanded(
                                 child: Text(
                                   containerWrittenNoteRecord.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  // CR: smaller, bold title.
                                   style: FlutterFlowTheme.of(context)
                                       .titleLarge
                                       .override(
                                         font: GoogleFonts.manrope(
-                                          fontWeight:
-                                              FlutterFlowTheme.of(context)
-                                                  .titleLarge
-                                                  .fontWeight,
+                                          fontWeight: FontWeight.w800,
                                           fontStyle:
                                               FlutterFlowTheme.of(context)
                                                   .titleLarge
                                                   .fontStyle,
                                         ),
+                                        fontSize: 18.0,
                                         letterSpacing: 0.0,
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .titleLarge
-                                            .fontWeight,
+                                        fontWeight: FontWeight.w800,
                                         fontStyle: FlutterFlowTheme.of(context)
                                             .titleLarge
                                             .fontStyle,
@@ -204,7 +218,7 @@ class _VoicenoteplayerWidgetState extends State<VoicenoteplayerWidget> {
                                   icon: FaIcon(
                                     FontAwesomeIcons.solidTrashAlt,
                                     color: FlutterFlowTheme.of(context).info,
-                                    size: 20.0,
+                                    size: 15.0,
                                   ),
                                   onPressed: () async {
                                     await showModalBottomSheet(
@@ -259,6 +273,9 @@ class _VoicenoteplayerWidgetState extends State<VoicenoteplayerWidget> {
                                   mainAxisSize: MainAxisSize.max,
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
+                                    // CR: more room between the top bar and
+                                    // the seek bar.
+                                    SizedBox(height: 16.0),
                                     InkWell(
                                       splashColor: Colors.transparent,
                                       focusColor: Colors.transparent,
@@ -271,11 +288,11 @@ class _VoicenoteplayerWidgetState extends State<VoicenoteplayerWidget> {
                                       },
                                       child: Container(
                                         width: double.infinity,
-                                        height: 150.0,
+                                        height: 160.0,
                                         child: custom_widgets
                                             .RecordingPlayerWidget(
                                           width: double.infinity,
-                                          height: 150.0,
+                                          height: 160.0,
                                           audioPath: containerWrittenNoteRecord
                                               .voicenote,
                                         ),
@@ -295,6 +312,7 @@ class _VoicenoteplayerWidgetState extends State<VoicenoteplayerWidget> {
             ),
           ),
         ].divide(SizedBox(height: 20.0)),
+      ),
       ),
     );
   }

@@ -1,5 +1,21 @@
 {
   "enabledPlugins": {
     "mattpocock-skills@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "Bash(*python* -c *)",
+      "Bash(*python* - *)",
+      "Bash(*python* -I - *)",
+      "Bash(*node -e *)",
+      "Bash(flutter run*)",
+      "Bash(*emulators.cmd*)",
+      "Bash(*npm run serve*)",
+      "PowerShell(*python* -c *)",
+      "PowerShell(*node -e *)",
+      "PowerShell(flutter run*)",
+      "PowerShell(*emulators.cmd*)",
+      "PowerShell(*npm run serve*)"
+    ]
   }
 }

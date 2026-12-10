@@ -73,7 +73,7 @@ class _CreateplaylistWidgetState extends State<CreateplaylistWidget> {
           ],
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
-            color: Color(0xFF939393),
+            color: Color(0x1FFFFFFF),
           ),
         ),
         child: Padding(

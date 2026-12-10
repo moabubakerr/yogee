@@ -124,6 +124,31 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
     }
   }
 
+  /// Append [song] to the end of the live queue without interrupting the
+  /// current track. With nothing loaded yet, it starts a one-song queue.
+  /// Returns false if the song is already queued or the append failed.
+  Future<bool> addToQueue(SongData song) async {
+    if (song.songUrl.isEmpty) return false;
+    if (_playlist == null) {
+      await loadPlaylistWithMetadata([song]);
+      return true;
+    }
+    if (_songDataList.any((s) => s.songUrl == song.songUrl)) return false;
+    try {
+      await _playlist!.add(AudioSource.uri(Uri.parse(song.songUrl)));
+      _songDataList = [..._songDataList, song];
+      return true;
+    } catch (e, stack) {
+      debugPrint('addToQueue error: $e');
+      await FirebaseCrashlytics.instance.recordError(
+        e, stack,
+        reason: 'addToQueue failed — "${song.songTitle}"',
+        fatal: false,
+      );
+      return false;
+    }
+  }
+
   AudioPlayerHandler() {
     player.playbackEventStream.map(_transformEvent).pipe(playbackState);
     player.currentIndexStream.listen(

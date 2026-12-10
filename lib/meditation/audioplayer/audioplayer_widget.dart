@@ -97,9 +97,14 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                   children: [
                     Align(
                       alignment: AlignmentDirectional(1.0, -1.0),
+                      // CR: the sheet is full-height, so a fixed 20pt put the
+                      // logo under the status bar. Start below the safe area.
                       child: Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
-                            0.0, 20.0, 14.0, 0.0),
+                            0.0,
+                            MediaQuery.paddingOf(context).top + 8.0,
+                            24.0,
+                            0.0),
                         child: Container(
                           decoration: BoxDecoration(
                             // Figma: 0 2px 104px #C39FC2 halo behind the badge.
@@ -124,12 +129,14 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                         ),
                       ),
                     ),
-                    Container(
-                      width: double.infinity,
-                      height: 520.0,
+                    // Takes the space left over rather than a fixed 520, so
+                    // the safe-area inset above and the extra spacing below
+                    // cannot push the controls off a short screen. The art
+                    // inside is already Expanded and shrinks to fit.
+                    Expanded(
                       child: custom_widgets.MusicPlayerWidget(
                         width: double.infinity,
-                        height: 520.0,
+                        height: double.infinity,
                         playlist: containerSongsRecordList,
                         initialIndex: FFAppState().songnum,
                         sliderThumbAssetPath:
@@ -327,19 +334,20 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                         ),
                       ),
                     ),
-                    Align(
-                      alignment: AlignmentDirectional(0.0, 1.0),
+                    // CR: more room between the transport and these buttons,
+                    // and a lighter glow (was blur 50 / spread 3).
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(top: 28.0),
                       child: Container(
                         decoration: BoxDecoration(
                           boxShadow: [
                             BoxShadow(
-                              blurRadius: 50.0,
-                              color: Color(0x38F1B2F0),
+                              blurRadius: 24.0,
+                              color: Color(0x1FF1B2F0),
                               offset: Offset(
                                 0.0,
                                 0.0,
                               ),
-                              spreadRadius: 3.0,
                             )
                           ],
                         ),
@@ -389,6 +397,12 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                                             user: currentUserReference,
                                             coverimage:
                                                 rowSongsRecord.songCoverImage,
+                                            songImage:
+                                                rowSongsRecord.songCoverImage,
+                                            // The Downloads list shows both;
+                                            // they were never saved.
+                                            artist: rowSongsRecord.artist,
+                                            duration: rowSongsRecord.duration,
                                             num: rowSongsRecord.num,
                                           ));
                                       ScaffoldMessenger.of(context).showSnackBar(
@@ -521,8 +535,13 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                     Align(
                       alignment: AlignmentDirectional(0.0, 0.0),
                       child: Padding(
+                        // CR: queue icon moved down, clear of the buttons
+                        // above; bottom padding keeps it off the home bar.
                         padding: EdgeInsetsDirectional.fromSTEB(
-                            16.0, 6.0, 16.0, 0.0),
+                            24.0,
+                            20.0,
+                            24.0,
+                            MediaQuery.paddingOf(context).bottom + 24.0),
                         child: Row(
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.end,

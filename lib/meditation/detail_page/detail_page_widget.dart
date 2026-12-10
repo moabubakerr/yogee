@@ -149,8 +149,9 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                   ),
                                 ),
                                 child: Padding(
+                                  // CR: 24pt gutters, same as every page.
                                   padding: EdgeInsetsDirectional.fromSTEB(
-                                      20.0, 20.0, 20.0, 0.0),
+                                      24.0, 20.0, 24.0, 0.0),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.max,
                                     crossAxisAlignment:
@@ -629,10 +630,13 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                     mainAxisSize:
                                                         MainAxisSize.min,
                                                     children: [
+                                                      // CR: track image larger
+                                                      // (was 70 wide, unsized
+                                                      // height).
                                                       ClipRRect(
                                                         borderRadius:
                                                             BorderRadius
-                                                                .circular(0.0),
+                                                                .circular(4.0),
                                                         child: NetImage(
                                                           valueOrDefault<
                                                               String>(
@@ -640,7 +644,8 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                                 .songCoverImage,
                                                             'https://picsum.photos/seed/811/600',
                                                           ),
-                                                          width: 70.0,
+                                                          width: 88.0,
+                                                          height: 88.0,
                                                           fit: BoxFit.cover,
                                                         ),
                                                       ),
@@ -796,21 +801,18 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                                     MainAxisSize
                                                                         .max,
                                                                 children: [
-                                                                  if (responsiveVisibility(
-                                                                    context:
-                                                                        context,
-                                                                    phone:
-                                                                        false,
-                                                                  ))
-                                                                    Icon(
-                                                                      Icons
-                                                                          .download_for_offline,
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .primary,
-                                                                      size:
-                                                                          16.0,
-                                                                    ),
+                                                                  // CR: was hidden on
+                                                                  // phones; the mockup
+                                                                  // shows it beside the
+                                                                  // timestamp.
+                                                                  Icon(
+                                                                    Icons
+                                                                        .download_for_offline,
+                                                                    color: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .primary,
+                                                                    size: 16.0,
+                                                                  ),
                                                                   Text(
                                                                     containerVarItem
                                                                         .duration,
@@ -962,9 +964,12 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                   mainAxisSize:
                                                       MainAxisSize.max,
                                                   children: [
+                                                    // CR: headshot too small.
+                                                    // Sized explicitly so the
+                                                    // image fills the circle.
                                                     Container(
-                                                      width: 60.0,
-                                                      height: 60.0,
+                                                      width: 72.0,
+                                                      height: 72.0,
                                                       clipBehavior:
                                                           Clip.antiAlias,
                                                       decoration: BoxDecoration(
@@ -976,6 +981,8 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                               .image,
                                                           'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png',
                                                         ),
+                                                        width: 72.0,
+                                                        height: 72.0,
                                                         fit: BoxFit.cover,
                                                       ),
                                                     ),
@@ -1004,6 +1011,9 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                                         .bodySmall
                                                                         .fontStyle,
                                                                   ),
+                                                                  // CR: larger label.
+                                                                  fontSize:
+                                                                      14.0,
                                                                   letterSpacing:
                                                                       0.0,
                                                                   fontWeight: FlutterFlowTheme.of(
@@ -1051,12 +1061,14 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                                 MainAxisSize
                                                                     .max,
                                                             children: [
+                                                              // CR: link icon
+                                                              // too large.
                                                               FaIcon(
                                                                 FontAwesomeIcons
                                                                     .link,
                                                                 color: Color(
                                                                     0xFFC49FC3),
-                                                                size: 12.0,
+                                                                size: 9.0,
                                                               ),
                                                               Text(
                                                                 valueOrDefault<

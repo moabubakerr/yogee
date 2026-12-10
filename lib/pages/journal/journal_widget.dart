@@ -75,8 +75,10 @@ class _JournalWidgetState extends State<JournalWidget>
               Align(
                 alignment: AlignmentDirectional(0.0, 0.0),
                 child: Padding(
-                  padding:
-                      EdgeInsetsDirectional.fromSTEB(16.0, 48.0, 16.0, 0.0),
+                  // Logo clears the status bar on every device (shared
+                  // header rule: safe-area top + 16).
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                      16.0, MediaQuery.paddingOf(context).top + 16.0, 16.0, 0.0),
                   child: Column(
                     mainAxisSize: MainAxisSize.max,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -87,7 +89,9 @@ class _JournalWidgetState extends State<JournalWidget>
                           borderRadius: BorderRadius.circular(8.0),
                           child: Image.asset(
                             'assets/images/journal.png',
-                            width: 232.0,
+                            // Larger so the small "Die Original-
+                            // Handwerkermarke" text is legible (CR: Journal 1).
+                            width: 270.0,
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -102,13 +106,15 @@ class _JournalWidgetState extends State<JournalWidget>
                           children: [
                             Text(
                               'Journal',
-                              // headlineLarge (32), same as the Courses page
-                              // title; headlineSmall (24) looked undersized.
+                              // Light weight at 30, as in the mockup; the
+                              // w800/32 version read too bold and large
+                              // (CR: Journal 2).
                               style: FlutterFlowTheme.of(context)
                                   .headlineLarge
                                   .override(
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.6,
+                                    fontSize: 30.0,
+                                    fontWeight: FontWeight.w300,
+                                    letterSpacing: 0.0,
                                     fontStyle: FlutterFlowTheme.of(context)
                                         .headlineLarge
                                         .fontStyle,
@@ -843,12 +849,15 @@ class _JournalWidgetState extends State<JournalWidget>
                                                                         style: FlutterFlowTheme.of(context)
                                                                             .titleMedium
                                                                             .override(
+                                                                              // Heavy, as in the mockup; same in
+                                                                              // all three tabs (CR: Journal 3).
                                                                               font: GoogleFonts.manrope(
-                                                                                fontWeight: FontWeight.bold,
+                                                                                fontWeight: FontWeight.w800,
                                                                                 fontStyle: FlutterFlowTheme.of(context).titleMedium.fontStyle,
                                                                               ),
+                                                                              fontSize: 18.0,
                                                                               letterSpacing: 0.0,
-                                                                              fontWeight: FontWeight.bold,
+                                                                              fontWeight: FontWeight.w800,
                                                                               fontStyle: FlutterFlowTheme.of(context).titleMedium.fontStyle,
                                                                             ),
                                                                       ),
@@ -1116,13 +1125,15 @@ class _JournalWidgetState extends State<JournalWidget>
                                                                           .override(
                                                                             font:
                                                                                 GoogleFonts.manrope(
-                                                                              fontWeight: FlutterFlowTheme.of(context).titleMedium.fontWeight,
+                                                                              fontWeight: FontWeight.w800,
                                                                               fontStyle: FlutterFlowTheme.of(context).titleMedium.fontStyle,
                                                                             ),
+                                                                            fontSize:
+                                                                                18.0,
                                                                             letterSpacing:
                                                                                 0.0,
                                                                             fontWeight:
-                                                                                FlutterFlowTheme.of(context).titleMedium.fontWeight,
+                                                                                FontWeight.w800,
                                                                             fontStyle:
                                                                                 FlutterFlowTheme.of(context).titleMedium.fontStyle,
                                                                           ),
@@ -1414,13 +1425,15 @@ class _JournalWidgetState extends State<JournalWidget>
                                                                           .override(
                                                                             font:
                                                                                 GoogleFonts.manrope(
-                                                                              fontWeight: FlutterFlowTheme.of(context).titleMedium.fontWeight,
+                                                                              fontWeight: FontWeight.w800,
                                                                               fontStyle: FlutterFlowTheme.of(context).titleMedium.fontStyle,
                                                                             ),
+                                                                            fontSize:
+                                                                                18.0,
                                                                             letterSpacing:
                                                                                 0.0,
                                                                             fontWeight:
-                                                                                FlutterFlowTheme.of(context).titleMedium.fontWeight,
+                                                                                FontWeight.w800,
                                                                             fontStyle:
                                                                                 FlutterFlowTheme.of(context).titleMedium.fontStyle,
                                                                           ),

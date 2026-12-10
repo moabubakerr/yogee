@@ -55,19 +55,13 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
         width: 360.0,
         height: 580.0,
         decoration: BoxDecoration(
-          color: Color(0xFF0A0A0A),
-          boxShadow: [
-            BoxShadow(
-              blurRadius: 60.0,
-              color: Color(0x66D4B8E8),
-              offset: Offset(
-                0.0,
-                0.0,
-              ),
-              spreadRadius: 4.0,
-            )
-          ],
-          borderRadius: BorderRadius.circular(32.0),
+          // CR: soft outline, matching the other dialogs; no heavy glow.
+          color: Color(0xFF151515),
+          borderRadius: BorderRadius.circular(28.0),
+          border: Border.all(
+            color: Color(0x1FFFFFFF),
+            width: 1.0,
+          ),
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(16.0, 12.0, 16.0, 20.0),
@@ -116,7 +110,8 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                           EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),
                       child: Row(
                         mainAxisSize: MainAxisSize.max,
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        // CR: the two boxes sit apart with a fixed gap, centred.
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           InkWell(
                             splashColor: Colors.transparent,
@@ -128,27 +123,29 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                               safeSetState(() {});
                             },
                             child: Container(
-                              width: 140.0,
-                              height: 140.0,
+                              width: 120.0,
+                              height: 120.0,
                               decoration: BoxDecoration(
+                                // CR: gradient glow behind the boxes.
                                 boxShadow: [
                                   BoxShadow(
-                                    blurRadius: 24.0,
+                                    blurRadius: 40.0,
                                     color: _model.state == 'note'
-                                        ? Color(0x80D4B8E8)
-                                        : Color(0x33D4B8E8),
+                                        ? Color(0x99D4B8E8)
+                                        : Color(0x55D4B8E8),
                                     offset: Offset(0.0, 0.0),
-                                    spreadRadius: 1.0,
+                                    spreadRadius: 2.0,
                                   )
                                 ],
                                 color: _model.state == 'note'
                                     ? FlutterFlowTheme.of(context).primary
                                     : Color(0xFF161616),
-                                borderRadius: BorderRadius.circular(24.0),
+                                // CR: less rounded than before.
+                                borderRadius: BorderRadius.circular(12.0),
                                 border: Border.all(
                                   color: _model.state == 'note'
                                       ? FlutterFlowTheme.of(context).primary
-                                      : Color(0x33D6A8D8),
+                                      : Color(0x1FFFFFFF),
                                   width: 1.0,
                                 ),
                               ),
@@ -164,15 +161,15 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                                           : Color(0xFFE6BCE5),
                                       Color(0xFFE6BCE5),
                                     ),
-                                    size: 40.0,
+                                    size: 56.0,
                                   ),
                                   Text(
-                                    'New Note',
+                                    'New note',
                                     style: FlutterFlowTheme.of(context)
                                         .bodyMedium
                                         .override(
                                           font: GoogleFonts.manrope(
-                                            fontWeight: FontWeight.w600,
+                                            fontWeight: FontWeight.w700,
                                             fontStyle:
                                                 FlutterFlowTheme.of(context)
                                                     .bodyMedium
@@ -184,8 +181,9 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                                                 : Colors.white,
                                             Colors.white,
                                           ),
+                                          fontSize: 12.0,
                                           letterSpacing: 0.0,
-                                          fontWeight: FontWeight.w600,
+                                          fontWeight: FontWeight.w700,
                                           fontStyle:
                                               FlutterFlowTheme.of(context)
                                                   .bodyMedium
@@ -206,27 +204,27 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                               safeSetState(() {});
                             },
                             child: Container(
-                              width: 140.0,
-                              height: 140.0,
+                              width: 120.0,
+                              height: 120.0,
                               decoration: BoxDecoration(
                                 boxShadow: [
                                   BoxShadow(
-                                    blurRadius: 24.0,
+                                    blurRadius: 40.0,
                                     color: _model.state == 'voice'
-                                        ? Color(0x80D4B8E8)
-                                        : Color(0x33D4B8E8),
+                                        ? Color(0x99D4B8E8)
+                                        : Color(0x55D4B8E8),
                                     offset: Offset(0.0, 0.0),
-                                    spreadRadius: 1.0,
+                                    spreadRadius: 2.0,
                                   )
                                 ],
                                 color: _model.state == 'voice'
                                     ? FlutterFlowTheme.of(context).primary
                                     : Color(0xFF161616),
-                                borderRadius: BorderRadius.circular(24.0),
+                                borderRadius: BorderRadius.circular(12.0),
                                 border: Border.all(
                                   color: _model.state == 'voice'
                                       ? FlutterFlowTheme.of(context).primary
-                                      : Color(0x33D6A8D8),
+                                      : Color(0x1FFFFFFF),
                                   width: 1.0,
                                 ),
                               ),
@@ -245,16 +243,16 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                                             : Color(0xFFE6BCE5),
                                         Color(0xFFE6BCE5),
                                       ),
-                                      size: 34.0,
+                                      size: 48.0,
                                     ),
                                   ),
                                   Text(
-                                    'New Voice',
+                                    'New voice',
                                     style: FlutterFlowTheme.of(context)
                                         .bodyMedium
                                         .override(
                                           font: GoogleFonts.manrope(
-                                            fontWeight: FontWeight.w600,
+                                            fontWeight: FontWeight.w700,
                                             fontStyle:
                                                 FlutterFlowTheme.of(context)
                                                     .bodyMedium
@@ -266,8 +264,9 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                                                 : Colors.white,
                                             Colors.white,
                                           ),
+                                          fontSize: 12.0,
                                           letterSpacing: 0.0,
-                                          fontWeight: FontWeight.w600,
+                                          fontWeight: FontWeight.w700,
                                           fontStyle:
                                               FlutterFlowTheme.of(context)
                                                   .bodyMedium
@@ -278,7 +277,7 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                               ),
                             ),
                           ),
-                        ],
+                        ].divide(SizedBox(width: 20.0)),
                       ),
                     ),
                     Column(
@@ -296,6 +295,8 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                                           .bodyLarge
                                           .fontStyle,
                                     ),
+                                    // CR: smaller label than bodyLarge.
+                                    fontSize: 14.0,
                                     letterSpacing: 0.0,
                                     fontWeight: FlutterFlowTheme.of(context)
                                         .bodyLarge
@@ -307,15 +308,16 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                         ),
                         Container(
                           decoration: BoxDecoration(
+                            // CR: soft lilac glow around the text box.
                             boxShadow: [
                               BoxShadow(
-                                blurRadius: 4.0,
-                                color: Color(0x2FF1B2F0),
+                                blurRadius: 24.0,
+                                color: Color(0x44D4B8E8),
                                 offset: Offset(
                                   0.0,
                                   0.0,
                                 ),
-                                spreadRadius: 3.0,
+                                spreadRadius: 1.0,
                               )
                             ],
                             gradient: LinearGradient(
@@ -330,11 +332,11 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                             ),
                             borderRadius: BorderRadius.circular(44.0),
                             border: Border.all(
-                              color: Color(0xFF636363),
+                              color: Color(0x33FFFFFF),
                             ),
                           ),
                           child: Container(
-                            width: 250.0,
+                            width: 270.0,
                             child: TextFormField(
                               controller: _model.notenameTextController,
                               focusNode: _model.notenameFocusNode,
@@ -435,7 +437,17 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                         ),
                       ].divide(SizedBox(height: 20.0)),
                     ),
-                    FFButtonWidget(
+                    // CR: Create button gets the mauve-to-dark gradient.
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF7B6578), Color(0xFF3B323A)],
+                          begin: AlignmentDirectional(-1.0, 0.0),
+                          end: AlignmentDirectional(1.0, 0.0),
+                        ),
+                        borderRadius: BorderRadius.circular(40.0),
+                      ),
+                      child: FFButtonWidget(
                         onPressed: () async {
                           if (_model.state != 'notset') {
                             if (_model.state == 'voice') {
@@ -530,13 +542,13 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                         },
                         text: 'Create',
                         options: FFButtonOptions(
-                          width: 200.0,
-                          height: 56.0,
+                          width: 220.0,
+                          height: 48.0,
                           padding: EdgeInsetsDirectional.fromSTEB(
                               0.0, 0.0, 0.0, 0.0),
                           iconPadding: EdgeInsetsDirectional.fromSTEB(
                               0.0, 0.0, 0.0, 0.0),
-                          color: FlutterFlowTheme.of(context).primary,
+                          color: Colors.transparent,
                           textStyle:
                               FlutterFlowTheme.of(context).bodyLarge.override(
                                     font: GoogleFonts.manrope(
@@ -545,7 +557,7 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                                           .bodyLarge
                                           .fontStyle,
                                     ),
-                                    color: Colors.black,
+                                    color: Colors.white,
                                     fontSize: 17.0,
                                     letterSpacing: 0.3,
                                     fontWeight: FontWeight.w700,
@@ -555,13 +567,14 @@ class _CreatenoteWidgetState extends State<CreatenoteWidget> {
                                   ),
                           elevation: 0.0,
                           borderSide: BorderSide(
-                            color: Colors.transparent,
-                            width: 0.0,
+                            color: Color(0x40FFFFFF),
+                            width: 1.0,
                           ),
                           borderRadius: BorderRadius.circular(40.0),
                         ),
                       ),
-                  ].divide(SizedBox(height: 32.0)),
+                    ),
+                  ].divide(SizedBox(height: 40.0)),
                 ),
               ),
             ].divide(SizedBox(height: 12.0)),

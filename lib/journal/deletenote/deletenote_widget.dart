@@ -53,21 +53,15 @@ class _DeletenoteWidgetState extends State<DeletenoteWidget> {
       child: Container(
         width: 300.0,
         decoration: BoxDecoration(
-          color: Color(0xD8000000),
-          boxShadow: [
-            BoxShadow(
-              blurRadius: 24.0,
-              color: Color(0x2CF1B2F0),
-              offset: Offset(
-                0.0,
-                2.0,
-              ),
-              spreadRadius: 3.0,
-            )
-          ],
+          // CR: soft outline instead of the strong white one.
+          gradient: LinearGradient(
+            colors: [Color(0xF0222222), Color(0xF0121212)],
+            begin: AlignmentDirectional(0.0, -1.0),
+            end: AlignmentDirectional(0.0, 1.0),
+          ),
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
-            color: Color(0xFF939393),
+            color: Color(0x1FFFFFFF),
           ),
         ),
         child: Padding(
@@ -75,29 +69,35 @@ class _DeletenoteWidgetState extends State<DeletenoteWidget> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // CR: gradient outline on the central box (lilac fading out),
+              // drawn as a 1px gradient frame around the dark card.
               Container(
-                width: 200.0,
+                width: 230.0,
+                padding: EdgeInsets.all(1.0),
                 decoration: BoxDecoration(
                   boxShadow: [
                     BoxShadow(
-                      blurRadius: 14.0,
-                      color: Color(0x63F1B2F0),
-                      offset: Offset(
-                        0.0,
-                        0.0,
-                      ),
+                      blurRadius: 28.0,
+                      color: Color(0x4DD4B8E8),
+                      offset: Offset(0.0, 0.0),
                     )
                   ],
                   gradient: LinearGradient(
-                    colors: [Color(0xFF181818), Colors.black],
+                    colors: [Color(0x80D4B8E8), Color(0x14D4B8E8)],
+                    begin: AlignmentDirectional(0.0, -1.0),
+                    end: AlignmentDirectional(0.0, 1.0),
+                  ),
+                  borderRadius: BorderRadius.circular(9.0),
+                ),
+                child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF181818), Color(0xFF0A0A0A)],
                     stops: [0.0, 1.0],
                     begin: AlignmentDirectional(0.64, 1.0),
                     end: AlignmentDirectional(-0.64, -1.0),
                   ),
                   borderRadius: BorderRadius.circular(8.0),
-                  border: Border.all(
-                    color: Color(0xFF212121),
-                  ),
                 ),
                 child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 20.0),
@@ -107,7 +107,7 @@ class _DeletenoteWidgetState extends State<DeletenoteWidget> {
                       FaIcon(
                         FontAwesomeIcons.solidTrashAlt,
                         color: FlutterFlowTheme.of(context).primary,
-                        size: 32.0,
+                        size: 22.0,
                       ),
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
@@ -118,17 +118,16 @@ class _DeletenoteWidgetState extends State<DeletenoteWidget> {
                           style:
                               FlutterFlowTheme.of(context).titleMedium.override(
                                     font: GoogleFonts.manrope(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .titleMedium
-                                          .fontWeight,
+                                      fontWeight: FontWeight.w700,
                                       fontStyle: FlutterFlowTheme.of(context)
                                           .titleMedium
                                           .fontStyle,
                                     ),
+                                    // CR: bolder, slightly smaller.
+                                    fontSize: 17.0,
+                                    lineHeight: 1.25,
                                     letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .titleMedium
-                                        .fontWeight,
+                                    fontWeight: FontWeight.w700,
                                     fontStyle: FlutterFlowTheme.of(context)
                                         .titleMedium
                                         .fontStyle,
@@ -139,16 +138,17 @@ class _DeletenoteWidgetState extends State<DeletenoteWidget> {
                   ),
                 ),
               ),
+              ),
               Column(
                 mainAxisSize: MainAxisSize.max,
                 children: [
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xA831222D), Color(0x1EEBB7E7)],
+                        colors: [Color(0xFF8C7189), Color(0xFF4B3D49)],
                         stops: [0.0, 1.0],
-                        begin: AlignmentDirectional(0.64, 1.0),
-                        end: AlignmentDirectional(-0.64, -1.0),
+                        begin: AlignmentDirectional(-1.0, 0.0),
+                        end: AlignmentDirectional(1.0, 0.0),
                       ),
                       borderRadius: BorderRadius.circular(24.0),
                     ),
@@ -165,17 +165,18 @@ class _DeletenoteWidgetState extends State<DeletenoteWidget> {
                             EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
                         iconPadding:
                             EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
-                        color: Color(0x1DF1B2F0),
+                        color: Colors.transparent,
                         textStyle:
                             FlutterFlowTheme.of(context).bodyLarge.override(
                                   font: GoogleFonts.manrope(
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w700,
                                     fontStyle: FlutterFlowTheme.of(context)
                                         .bodyLarge
                                         .fontStyle,
                                   ),
+                                  fontSize: 14.0,
                                   letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w700,
                                   fontStyle: FlutterFlowTheme.of(context)
                                       .bodyLarge
                                       .fontStyle,
@@ -190,13 +191,24 @@ class _DeletenoteWidgetState extends State<DeletenoteWidget> {
                   ),
                   Container(
                     decoration: BoxDecoration(
+                      // CR: Cancel gets the dark gradient with a mauve centre.
+                      gradient: LinearGradient(
+                        colors: [
+                          Color(0xFF1A1A1A),
+                          Color(0xFF3D3040),
+                          Color(0xFF1A1A1A)
+                        ],
+                        stops: [0.0, 0.5, 1.0],
+                        begin: AlignmentDirectional(-1.0, 0.0),
+                        end: AlignmentDirectional(1.0, 0.0),
+                      ),
                       borderRadius: BorderRadius.circular(24.0),
                     ),
                     child: FFButtonWidget(
                       onPressed: () async {
                         Navigator.pop(context);
                       },
-                      text: 'Cancle',
+                      text: 'Cancel',
                       options: FFButtonOptions(
                         width: 150.0,
                         height: 35.0,
@@ -208,13 +220,14 @@ class _DeletenoteWidgetState extends State<DeletenoteWidget> {
                         textStyle:
                             FlutterFlowTheme.of(context).bodyLarge.override(
                                   font: GoogleFonts.manrope(
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w600,
                                     fontStyle: FlutterFlowTheme.of(context)
                                         .bodyLarge
                                         .fontStyle,
                                   ),
+                                  fontSize: 14.0,
                                   letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w600,
                                   fontStyle: FlutterFlowTheme.of(context)
                                       .bodyLarge
                                       .fontStyle,

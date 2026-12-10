@@ -130,16 +130,31 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
               ),
               child: Stack(
                 children: [
+                  // CR: anchor the recorder near the top (logo, Back, card)
+                  // rather than centring it on the screen.
                   Align(
-                    alignment: AlignmentDirectional(0.0, 0.0),
+                    alignment: AlignmentDirectional(0.0, -1.0),
                     child: Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                          16.0, 0.0, 16.0, 100.0),
+                      padding: EdgeInsetsDirectional.fromSTEB(24.0,
+                          MediaQuery.paddingOf(context).top + 16.0, 24.0, 0.0),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          // CR: Meister logo, same placement as the Journal page.
+                          Align(
+                            alignment: AlignmentDirectional(1.0, 0.0),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8.0),
+                              child: Image.asset(
+                                'assets/images/journal.png',
+                                width: 250.0,
+                                height: 50.0,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ),
                           Row(
                             mainAxisSize: MainAxisSize.max,
                             children: [
@@ -189,20 +204,17 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                           Align(
                             alignment: AlignmentDirectional(0.0, -1.0),
                             child: Container(
-                              width: 325.0,
-                              height: 260.0,
+                              width: double.infinity,
+                              height: 280.0,
                               clipBehavior: Clip.antiAlias,
+                              // CR: soft outline, no heavy glow.
                               decoration: BoxDecoration(
                                 color: Color(0xAE000000),
-                                boxShadow: [
-                                  BoxShadow(
-                                    blurRadius: 30.0,
-                                    color: Color(0x66D4B8E8),
-                                    offset: Offset(0.0, 0.0),
-                                    spreadRadius: 4.0,
-                                  )
-                                ],
                                 borderRadius: BorderRadius.circular(50.0),
+                                border: Border.all(
+                                  color: Color(0x1FFFFFFF),
+                                  width: 1.0,
+                                ),
                               ),
                               child: Column(
                                 mainAxisSize: MainAxisSize.max,
@@ -210,7 +222,8 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                   Align(
                                     alignment: AlignmentDirectional(0.0, -1.0),
                                     child: Container(
-                                      height: 80.0,
+                                      // CR: narrower top bar.
+                                      height: 64.0,
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
                                           colors: [
@@ -238,13 +251,16 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                             ),
                                             child: Image.asset(
                                               'assets/images/Abstract_Shape_55_(white_on_transparent).png',
-                                              width: 80.0,
+                                              width: 64.0,
                                               fit: BoxFit.cover,
                                             ),
                                           ),
                                           Expanded(
                                             child: Text(
                                               containerWrittenNoteRecord.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              // CR: smaller, bold title.
                                               style:
                                                   FlutterFlowTheme.of(context)
                                                       .titleLarge
@@ -252,22 +268,17 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                         font:
                                                             GoogleFonts.manrope(
                                                           fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .titleLarge
-                                                                  .fontWeight,
+                                                              FontWeight.w800,
                                                           fontStyle:
                                                               FlutterFlowTheme.of(
                                                                       context)
                                                                   .titleLarge
                                                                   .fontStyle,
                                                         ),
+                                                        fontSize: 18.0,
                                                         letterSpacing: 0.0,
                                                         fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .titleLarge
-                                                                .fontWeight,
+                                                            FontWeight.w800,
                                                         fontStyle:
                                                             FlutterFlowTheme.of(
                                                                     context)
@@ -287,7 +298,7 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                 color:
                                                     FlutterFlowTheme.of(context)
                                                         .info,
-                                                size: 20.0,
+                                                size: 15.0,
                                               ),
                                               onPressed: () async {
                                                 await showModalBottomSheet(
@@ -353,11 +364,18 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                           SizedBox.expand(),
                                           Align(
                                             alignment:
-                                                AlignmentDirectional(0.0, 0.0),
+                                                AlignmentDirectional(0.0, -1.0),
+                                            // CR: content starts a fixed gap
+                                            // below the top bar and leaves the
+                                            // record button clear of the
+                                            // bottom edge.
+                                            child: Padding(
+                                              padding: EdgeInsetsDirectional
+                                                  .fromSTEB(0.0, 20.0, 0.0, 0.0),
                                             child: Column(
-                                              mainAxisSize: MainAxisSize.max,
+                                              mainAxisSize: MainAxisSize.min,
                                               mainAxisAlignment:
-                                                  MainAxisAlignment.center,
+                                                  MainAxisAlignment.start,
                                               children: [
                                                 if (_model.isrecording == true)
                                                   Align(
@@ -365,8 +383,8 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                         AlignmentDirectional(
                                                             0.0, 0.0),
                                                     child: Container(
-                                                      width: 40.0,
-                                                      height: 40.0,
+                                                      width: 44.0,
+                                                      height: 44.0,
                                                       decoration: BoxDecoration(
                                                         gradient:
                                                             LinearGradient(
@@ -398,17 +416,20 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                                     .manrope(
                                                                   fontWeight:
                                                                       FontWeight
-                                                                          .w500,
+                                                                          .w800,
                                                                   fontStyle: FlutterFlowTheme.of(
                                                                           context)
                                                                       .bodyMedium
                                                                       .fontStyle,
                                                                 ),
+                                                                color: Colors
+                                                                    .white,
+                                                                fontSize: 13.0,
                                                                 letterSpacing:
                                                                     0.0,
                                                                 fontWeight:
                                                                     FontWeight
-                                                                        .w500,
+                                                                        .w800,
                                                                 fontStyle: FlutterFlowTheme.of(
                                                                         context)
                                                                     .bodyMedium
@@ -421,6 +442,7 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                 if (_model.isrecording == false)
                                                   Text(
                                                     'Press Record',
+                                                    // CR: bold, like the mockup.
                                                     style: FlutterFlowTheme.of(
                                                             context)
                                                         .titleLarge
@@ -428,22 +450,17 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                           font: GoogleFonts
                                                               .manrope(
                                                             fontWeight:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .titleLarge
-                                                                    .fontWeight,
+                                                                FontWeight.w800,
                                                             fontStyle:
                                                                 FlutterFlowTheme.of(
                                                                         context)
                                                                     .titleLarge
                                                                     .fontStyle,
                                                           ),
+                                                          fontSize: 22.0,
                                                           letterSpacing: 0.0,
                                                           fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .titleLarge
-                                                                  .fontWeight,
+                                                              FontWeight.w800,
                                                           fontStyle:
                                                               FlutterFlowTheme.of(
                                                                       context)
@@ -490,10 +507,9 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                               .override(
                                                                 font: GoogleFonts
                                                                     .manrope(
-                                                                  fontWeight: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .headlineSmall
-                                                                      .fontWeight,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w800,
                                                                   fontStyle: FlutterFlowTheme.of(
                                                                           context)
                                                                       .headlineSmall
@@ -501,10 +517,9 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                                 ),
                                                                 letterSpacing:
                                                                     0.0,
-                                                                fontWeight: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .headlineSmall
-                                                                    .fontWeight,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w800,
                                                                 fontStyle: FlutterFlowTheme.of(
                                                                         context)
                                                                     .headlineSmall
@@ -634,38 +649,13 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                           _model.timerController
                                                               .onStartTimer();
                                                         },
-                                                        child: Container(
-                                                          width: 88.0,
-                                                          height: 88.0,
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            shape: BoxShape
-                                                                .circle,
-                                                            color: Color(
-                                                                0x33000000),
-                                                            border: Border.all(
-                                                              color: FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .primary,
-                                                              width: 3.0,
-                                                            ),
-                                                            boxShadow: [
-                                                              BoxShadow(
-                                                                blurRadius:
-                                                                    24.0,
-                                                                color: Color(
-                                                                    0x80D4B8E8),
-                                                                offset: Offset(
-                                                                    0.0, 0.0),
-                                                                spreadRadius:
-                                                                    2.0,
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          child: Center(
-                                                            child: Container(
-                                                              width: 56.0,
-                                                              height: 56.0,
+                                                        // CR: smaller record
+                                                        // button with a soft
+                                                        // fading outline.
+                                                        child: _RecordButton(
+                                                          inner: Container(
+                                                              width: 38.0,
+                                                              height: 38.0,
                                                               decoration:
                                                                   BoxDecoration(
                                                                 shape: BoxShape
@@ -691,7 +681,6 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                               ),
                                                             ),
                                                           ),
-                                                        ),
                                                       ),
                                                     if (_model.isrecording ==
                                                         true)
@@ -777,38 +766,10 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
 
                                                           safeSetState(() {});
                                                         },
-                                                        child: Container(
-                                                          width: 88.0,
-                                                          height: 88.0,
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            shape: BoxShape
-                                                                .circle,
-                                                            color: Color(
-                                                                0x33000000),
-                                                            border: Border.all(
-                                                              color: FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .primary,
-                                                              width: 3.0,
-                                                            ),
-                                                            boxShadow: [
-                                                              BoxShadow(
-                                                                blurRadius:
-                                                                    24.0,
-                                                                color: Color(
-                                                                    0x80D4B8E8),
-                                                                offset: Offset(
-                                                                    0.0, 0.0),
-                                                                spreadRadius:
-                                                                    2.0,
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          child: Center(
-                                                            child: Container(
-                                                              width: 32.0,
-                                                              height: 32.0,
+                                                        child: _RecordButton(
+                                                          inner: Container(
+                                                              width: 24.0,
+                                                              height: 24.0,
                                                               decoration:
                                                                   BoxDecoration(
                                                                 borderRadius:
@@ -836,11 +797,11 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                               ),
                                                             ),
                                                           ),
-                                                        ),
                                                       ),
                                                   ],
                                                 ),
                                               ].divide(SizedBox(height: 8.0)),
+                                            ),
                                             ),
                                           ),
                                         ],
@@ -863,4 +824,46 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
       ),
     );
   }
+}
+
+/// Record / stop button: a 64px ring whose outline fades from white at the
+/// top to transparent at the bottom (CR: soft outline, not a solid one),
+/// with [inner] (dot or square) centred inside.
+class _RecordButton extends StatelessWidget {
+  const _RecordButton({required this.inner});
+
+  final Widget inner;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: const _FadingRingPainter(),
+      child: SizedBox(
+        width: 64.0,
+        height: 64.0,
+        child: Center(child: inner),
+      ),
+    );
+  }
+}
+
+class _FadingRingPainter extends CustomPainter {
+  const _FadingRingPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x99FFFFFF), Color(0x00FFFFFF)],
+      ).createShader(rect);
+    canvas.drawCircle(rect.center, size.shortestSide / 2 - 0.6, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _FadingRingPainter oldDelegate) => false;
 }

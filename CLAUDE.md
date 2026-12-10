@@ -54,6 +54,15 @@ Seeded login: `demo@yogee.test` / `password123`.
 
 `seed.mjs` refuses to run unless `FIRESTORE_EMULATOR_HOST` is loopback and something is listening on it. Do not weaken that guard — without it, a stopped emulator makes the Admin SDK silently fall through to real Firebase.
 
+## Command rules
+
+Some shell patterns trip the NOC team's security alerts. Avoid them:
+
+- **No inline interpreters.** No `python -c "..."`, `python -`, heredoc-fed Python/Node, or `node -e`. If a throwaway script is needed, write it to a file (the session scratchpad, or `tool/` if it is worth keeping) and run the file.
+- **Do not start long-running processes repeatedly.** `flutter run`, `firebase/emulators.cmd`, `npm run serve` and `adb logcat` stay running; ask the user to start or restart them instead of launching new ones.
+- **Do not build just to verify a change.** No `flutter build apk/ios/web` to check that code compiles. Verify with `flutter analyze <changed files>` and `flutter test`.
+- **Batch checks into one command**, e.g. `flutter analyze lib/a.dart lib/b.dart && flutter test`, rather than one invocation per file.
+
 ## Firebase projects — read before running anything
 
 Three projects exist. **On Android the platform files decide which one you hit, not the dart-defines.**

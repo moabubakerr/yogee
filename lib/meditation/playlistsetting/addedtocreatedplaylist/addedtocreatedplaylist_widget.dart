@@ -57,7 +57,7 @@ class _AddedtocreatedplaylistWidgetState
     return Align(
       alignment: AlignmentDirectional(0.0, 0.0),
       child: Container(
-        width: 330.0,
+        width: 300.0,
         decoration: BoxDecoration(
           color: Color(0xD8000000),
           boxShadow: [
@@ -73,7 +73,7 @@ class _AddedtocreatedplaylistWidgetState
           ],
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
-            color: Color(0xFF939393),
+            color: Color(0x1FFFFFFF),
           ),
         ),
         child: Padding(

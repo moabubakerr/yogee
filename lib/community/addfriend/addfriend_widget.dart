@@ -248,7 +248,7 @@ class _AddfriendWidgetState extends State<AddfriendWidget> {
                       onPressed: () async {
                         Navigator.pop(context);
                       },
-                      text: 'Cancle',
+                      text: 'Cancel',
                       options: FFButtonOptions(
                         width: 150.0,
                         height: 35.0,

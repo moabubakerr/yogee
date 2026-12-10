@@ -37,8 +37,9 @@ class _PlaylistsWidgetState extends State<PlaylistsWidget> {
   // like it belongs to it.
   static const _lavender = Color(0xFFC39FC2);
   static const _accentPink = Color(0xFFFDC2FE);
-  static const _pillBorder = Color(0xC2D4D2D2);
-  static const _cardGlow = Color(0x3DCAA6CC);
+  // CR: soft hairline instead of the near-solid white outline.
+  static const _pillBorder = Color(0x1FFFFFFF);
+  static const _cardGlow = Color(0x1FCAA6CC);
 
   static const _fallbackCover =
       'https://firebasestorage.googleapis.com/v0/b/yoogeeapp.firebasestorage.app/o/thumb.png?alt=media&token=e6577b33-e529-48be-8df3-6a94f5b68e16';
@@ -166,7 +167,7 @@ class _PlaylistsWidgetState extends State<PlaylistsWidget> {
             borderRadius: BorderRadius.circular(10.0),
             border: Border.all(color: _pillBorder),
             boxShadow: const [
-              BoxShadow(color: _cardGlow, blurRadius: 65.0),
+              BoxShadow(color: _cardGlow, blurRadius: 24.0),
             ],
           ),
           child: Row(
@@ -205,7 +206,11 @@ class _PlaylistsWidgetState extends State<PlaylistsWidget> {
                 height: 60.0,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6.0),
-                  border: Border.all(color: const Color(0xFF979797)),
+                  // CR: the track that is playing needs a border you can
+                  // actually see.
+                  border: FFAppState().activeSongRef == song.reference
+                      ? Border.all(color: _accentPink, width: 1.5)
+                      : Border.all(color: _pillBorder),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(5.0),
@@ -249,10 +254,12 @@ class _PlaylistsWidgetState extends State<PlaylistsWidget> {
                   const SizedBox(height: 2.0),
                   Row(
                     children: [
+                      // CR: solid lavender, as in the mockup (was an outline
+                      // clock in faded white).
                       const Icon(
-                        Icons.access_time_rounded,
-                        color: Color(0x99FFFFFF),
-                        size: 11.0,
+                        Icons.access_time_filled_rounded,
+                        color: _lavender,
+                        size: 12.0,
                       ),
                       const SizedBox(width: 4.0),
                       Text(
@@ -329,24 +336,23 @@ class _PlaylistsWidgetState extends State<PlaylistsWidget> {
                     primary: false,
                     // Bottom inset clears the nav (120) or nav + mini player
                     // (190), plus breathing room.
+                    // CR: 24pt gutters (was 16), and the header starts below
+                    // the status bar rather than under it.
                     padding: EdgeInsetsDirectional.fromSTEB(
-                      16.0,
-                      48.0,
-                      16.0,
+                      24.0,
+                      MediaQuery.paddingOf(context).top + 16.0,
+                      24.0,
                       FFAppState().miniplayer ? 210.0 : 140.0,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          // CR: logo in line with "Back".
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Padding(
-                              padding:
-                                  const EdgeInsetsDirectional.only(top: 12.0),
-                              child: _backButton(context),
-                            ),
+                            _backButton(context),
                             ClipRRect(
                               borderRadius: BorderRadius.circular(8.0),
                               child: Image.asset(
@@ -404,9 +410,10 @@ class _PlaylistsWidgetState extends State<PlaylistsWidget> {
                             Expanded(
                               child: _actionPill(
                                 context,
+                                // CR: play icon a little larger (was 20).
                                 icon: Image.asset(
                                   'assets/images/Object.png',
-                                  width: 20.0,
+                                  width: 24.0,
                                   fit: BoxFit.contain,
                                 ),
                                 label: 'Play all',

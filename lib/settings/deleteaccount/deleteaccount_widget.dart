@@ -193,7 +193,7 @@ class _DeleteaccountWidgetState extends State<DeleteaccountWidget> {
                   onPressed: () async {
                     Navigator.pop(context);
                   },
-                  text: 'Cancle',
+                  text: 'Cancel',
                   options: FFButtonOptions(
                     height: 35.0,
                     padding:

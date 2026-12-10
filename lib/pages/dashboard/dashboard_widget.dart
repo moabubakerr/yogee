@@ -455,33 +455,36 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                           ],
                                           shape: BoxShape.circle,
                                         ),
-                                        child: Visibility(
-                                          visible: functions.isValidUrl(
-                                                  currentUserPhoto) ??
-                                              true,
-                                          child: AuthUserStreamWidget(
-                                            builder: (context) => Container(
-                                              width: _kAvatarSize,
-                                              height: _kAvatarSize,
-                                              clipBehavior: Clip.antiAlias,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: NetImage(
-                                                valueOrDefault<String>(
-                                                  currentUserPhoto,
-                                                  'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png',
-                                                ),
-                                                // Matches the 68x68 Container
-                                                // above. Stated explicitly so the
-                                                // decode cap is derived from the
-                                                // real size, not the fallback
-                                                // ceiling.
-                                                width: _kAvatarSize,
-                                                height: _kAvatarSize,
-                                                fit: BoxFit.cover,
-                                              ),
+                                        // Always shown: a user with no photo
+                                        // yet gets the default avatar rather
+                                        // than an empty gap (CR: Dashboard 1).
+                                        child: AuthUserStreamWidget(
+                                          builder: (context) => Container(
+                                            width: _kAvatarSize,
+                                            height: _kAvatarSize,
+                                            clipBehavior: Clip.antiAlias,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Color(0xFF2A2230),
                                             ),
+                                            child: (functions.isValidUrl(
+                                                        currentUserPhoto) ??
+                                                    false)
+                                                ? NetImage(
+                                                    currentUserPhoto,
+                                                    // Matches the Container
+                                                    // above, so the decode cap
+                                                    // is derived from the real
+                                                    // size.
+                                                    width: _kAvatarSize,
+                                                    height: _kAvatarSize,
+                                                    fit: BoxFit.cover,
+                                                  )
+                                                : Icon(
+                                                    Icons.person_rounded,
+                                                    color: Color(0xFFC19EC3),
+                                                    size: _kAvatarSize * 0.6,
+                                                  ),
                                           ),
                                         ),
                                       ),
@@ -501,10 +504,15 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                           ),
                                           AuthUserStreamWidget(
                                             builder: (context) => Text(
-                                              valueOrDefault<String>(
-                                                currentUserDisplayName,
-                                                'Displayname',
-                                              ),
+                                              // Display name, falling back to
+                                              // the username -- never the
+                                              // 'Displayname' placeholder.
+                                              currentUserDisplayName.isNotEmpty
+                                                  ? currentUserDisplayName
+                                                  : valueOrDefault<String>(
+                                                      currentUserDocument
+                                                          ?.username,
+                                                      ''),
                                               style: FlutterFlowTheme.of(
                                                       context)
                                                   .headlineSmall
@@ -572,7 +580,9 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                       borderRadius: BorderRadius.circular(0.0),
                                       child: Image.asset(
                                         'assets/images/soverin_badge2.png',
-                                        width: 230.0,
+                                        // Wider than the original 230 so the
+                                        // badge text is legible (CR: Dashboard 3).
+                                        width: 270.0,
                                         fit: BoxFit.cover,
                                         alignment: Alignment(-1.0, -1.0),
                                       ),
@@ -588,7 +598,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                         alignment: AlignmentDirectional(0.0, 0.0),
                         child: Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
-                              16.0, 36.0, 16.0, 0.0),
+                              16.0, 52.0, 16.0, 0.0),
                           // The design is absolute: 364pt wide, fixed gaps.
                           // Letting the halves flex would keep the block
                           // filling the screen but change the gap-to-card
@@ -1495,7 +1505,9 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                       ),
                       Padding(
                         padding:
-                            EdgeInsetsDirectional.fromSTEB(0.0, 14.0, 0.0, 0.0),
+                            // More breathing room above "New Meditations",
+                            // as in the mockup (CR: Dashboard 4).
+                            EdgeInsetsDirectional.fromSTEB(0.0, 40.0, 0.0, 0.0),
                         child: Column(
                           mainAxisSize: MainAxisSize.max,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1627,7 +1639,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                 },
                               ),
                             ),
-                          ].divide(SizedBox(height: 6.0)),
+                          ].divide(SizedBox(height: 12.0)),
                         ),
                       ),
                     ]

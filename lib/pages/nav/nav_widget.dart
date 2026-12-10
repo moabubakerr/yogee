@@ -154,8 +154,9 @@ class _NavWidgetState extends State<NavWidget> {
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(28.0),
                           ),
+                          // CR: 0x33 was barely visible on device.
                           border: Border.all(
-                            color: Color(0x33D4B8E8),
+                            color: Color(0x80D4B8E8),
                             width: 1.0,
                           ),
                         ),
@@ -382,14 +383,16 @@ class _NavWidgetState extends State<NavWidget> {
                                           // Container stays at 32 so the tap
                                           // target does not shrink with the
                                           // smaller glyph.
+                                          // CR: X now matches the 38px
+                                          // play/pause button beside it.
                                           child: Container(
-                                            width: 32.0,
-                                            height: 32.0,
+                                            width: 38.0,
+                                            height: 38.0,
                                             alignment: Alignment.center,
                                             child: Image.asset(
                                               'assets/images/crossplayer.png',
-                                              width: 20.0,
-                                              height: 20.0,
+                                              width: 28.0,
+                                              height: 28.0,
                                               fit: BoxFit.contain,
                                             ),
                                           ),

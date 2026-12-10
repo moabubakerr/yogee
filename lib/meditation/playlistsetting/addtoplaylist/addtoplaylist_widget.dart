@@ -52,30 +52,36 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
+    // CR: the dialog grew past the screen with many playlists, pushing the
+    // close button under the status bar and "Create a new playlist" off the
+    // bottom. SafeArea + a height cap keep both reachable; the list scrolls.
+    return SafeArea(
+      child: Align(
       alignment: AlignmentDirectional(0.0, 0.0),
       child: Container(
-        width: 330.0,
+        width: 300.0,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+        ),
         decoration: BoxDecoration(
-          color: Color(0xD8000000),
+          color: Color(0xE6000000),
           boxShadow: [
             BoxShadow(
               blurRadius: 24.0,
-              color: Color(0x2CF1B2F0),
+              color: Color(0x1AF1B2F0),
               offset: Offset(
                 0.0,
                 2.0,
               ),
-              spreadRadius: 3.0,
             )
           ],
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
-            color: Color(0xFF939393),
+            color: Color(0x1FFFFFFF),
           ),
         ),
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(24.0, 16.0, 24.0, 24.0),
+          padding: EdgeInsetsDirectional.fromSTEB(20.0, 12.0, 20.0, 16.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -117,7 +123,7 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                     padding:
                         EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),
                     child: Text(
-                      'Add to or create play list',
+                      'Add to or create a playlist',
                       textAlign: TextAlign.center,
                       style: FlutterFlowTheme.of(context).bodyMedium.override(
                             font: GoogleFonts.manrope(
@@ -140,10 +146,9 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                   ),
                 ],
               ),
-              Container(
-                decoration: BoxDecoration(),
+              Flexible(
                 child: Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(0.0, 12.0, 0.0, 12.0),
+                  padding: EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 4.0),
                   child: StreamBuilder<List<PlaylistsRecord>>(
                     stream: queryPlaylistsRecord(
                       queryBuilder: (playlistsRecord) => playlistsRecord.where(
@@ -204,12 +209,18 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                                 return Row(
                                   mainAxisSize: MainAxisSize.max,
                                   children: [
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(0.0),
+                                    // CR: outline on all four edges, not just
+                                    // the top and bottom baked into the asset.
+                                    Container(
+                                      width: 52.0,
+                                      height: 52.0,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: Color(0x80FFFFFF),
+                                        ),
+                                      ),
                                       child: Image.asset(
                                         'assets/images/playlists.png',
-                                        width: 59.0,
-                                        height: 60.0,
                                         fit: BoxFit.cover,
                                       ),
                                     ),
@@ -219,35 +230,22 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
+                                          // CR: title was larger than the
+                                          // mockup's bold 15pt.
                                           Text(
                                             listViewPlaylistsRecord
                                                 .playlistName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                             style: FlutterFlowTheme.of(context)
-                                                .titleMedium
+                                                .bodyLarge
                                                 .override(
                                                   font: GoogleFonts.manrope(
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .titleMedium
-                                                            .fontWeight,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .titleMedium
-                                                            .fontStyle,
+                                                    fontWeight: FontWeight.w700,
                                                   ),
+                                                  fontSize: 15.0,
                                                   letterSpacing: 0.0,
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .titleMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .titleMedium
-                                                          .fontStyle,
+                                                  fontWeight: FontWeight.w700,
                                                 ),
                                           ),
                                           Text(
@@ -384,7 +382,7 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                             ),
                           ),
                           Text(
-                            'Create new playlist',
+                            'Create a new playlist',
                             style:
                                 FlutterFlowTheme.of(context).bodyLarge.override(
                                       font: GoogleFonts.manrope(
@@ -411,7 +409,7 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                 ),
               ),
               Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 20.0),
+                padding: EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 0.0),
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -465,6 +463,7 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
             ].divide(SizedBox(height: 12.0)),
           ),
         ),
+      ),
       ),
     );
   }

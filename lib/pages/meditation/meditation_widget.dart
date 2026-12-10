@@ -27,6 +27,10 @@ export 'meditation_model.dart';
 /// against 328. At 4 the row already scrolled; wider simply scrolls sooner.
 const double _kFeatureChipGap = 12.0;
 
+/// Height of those chips. 96 rather than the original 80: the mockup's
+/// rectangles are noticeably taller (CR: Meditations 2).
+const double _kFeatureChipHeight = 96.0;
+
 // ---------------------------------------------------------------------------
 // Album grid metrics
 //
@@ -66,8 +70,10 @@ const double _kAlbumCardBottomPad = 13.0;
 const double _kAlbumCellPad = 4.0;
 
 /// Label sizes: theme labelSmall for the artist, an override for the title.
-const double _kAlbumArtistFontSize = 12.0;
-const double _kAlbumTitleFontSize = 15.0;
+/// One step down from 12/15, which read larger than the mockup
+/// (CR: Meditations 3).
+const double _kAlbumArtistFontSize = 11.0;
+const double _kAlbumTitleFontSize = 14.0;
 
 /// Manrope reports roughly 1.4em per line and neither label sets a height
 /// factor, so a line is its font size times this.
@@ -196,8 +202,14 @@ class _MeditationWidgetState extends State<MeditationWidget> {
                           Align(
                             alignment: AlignmentDirectional(1.0, 0.0),
                             child: Padding(
+                              // Clear of the status bar: with the column's
+                              // leading 16 this lands at safe-area top + 16
+                              // (CR: Meditations 1).
                               padding: EdgeInsetsDirectional.fromSTEB(
-                                  0.0, 0.0, 16.0, 0.0),
+                                  0.0,
+                                  MediaQuery.paddingOf(context).top,
+                                  16.0,
+                                  0.0),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(0.0),
                                 child: Image.asset(
@@ -451,7 +463,7 @@ class _MeditationWidgetState extends State<MeditationWidget> {
                                                                         0.0),
                                                             child: Container(
                                                               width: 115.0,
-                                                              height: 80.0,
+                                                              height: _kFeatureChipHeight,
                                                               decoration:
                                                                   BoxDecoration(
                                                                 boxShadow: [
@@ -577,7 +589,7 @@ class _MeditationWidgetState extends State<MeditationWidget> {
                                                       if (_model.healing)
                                                         Container(
                                                           width: 115.0,
-                                                          height: 80.0,
+                                                          height: _kFeatureChipHeight,
                                                           decoration:
                                                               BoxDecoration(
                                                             gradient:
@@ -698,7 +710,7 @@ class _MeditationWidgetState extends State<MeditationWidget> {
                                                                   0.0, 0.0),
                                                           child: Container(
                                                             width: 115.0,
-                                                            height: 80.0,
+                                                            height: _kFeatureChipHeight,
                                                             decoration:
                                                                 BoxDecoration(
                                                               boxShadow: [
@@ -822,7 +834,7 @@ class _MeditationWidgetState extends State<MeditationWidget> {
                                                       if (_model.nature)
                                                         Container(
                                                           width: 115.0,
-                                                          height: 80.0,
+                                                          height: _kFeatureChipHeight,
                                                           decoration:
                                                               BoxDecoration(
                                                             gradient:
@@ -933,7 +945,7 @@ class _MeditationWidgetState extends State<MeditationWidget> {
                                                                   0.0, 0.0),
                                                           child: Container(
                                                             width: 115.0,
-                                                            height: 80.0,
+                                                            height: _kFeatureChipHeight,
                                                             decoration:
                                                                 BoxDecoration(
                                                               boxShadow: [
@@ -1062,7 +1074,7 @@ class _MeditationWidgetState extends State<MeditationWidget> {
                                                       if (_model.guided)
                                                         Container(
                                                           width: 115.0,
-                                                          height: 80.0,
+                                                          height: _kFeatureChipHeight,
                                                           decoration:
                                                               BoxDecoration(
                                                             gradient:
@@ -2004,7 +2016,7 @@ class _MeditationWidgetState extends State<MeditationWidget> {
                           ),
                         ]
                             .divide(SizedBox(height: 20.0))
-                            .addToStart(SizedBox(height: 20.0)),
+                            .addToStart(SizedBox(height: 16.0)),
                       ),
                     ),
                   ),

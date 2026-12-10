@@ -57,6 +57,8 @@ class _BottomSheetDialogWidgetState extends State<BottomSheetDialogWidget> {
           bottomLeft: Radius.circular(20.0),
           bottomRight: Radius.circular(20.0),
         ),
+        // CR: soft translucent outline, consistent with the track sheet.
+        border: Border.all(color: Color(0x26FFFFFF)),
       ),
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(16.0, 12.0, 0.0, 24.0),
@@ -85,15 +87,18 @@ class _BottomSheetDialogWidgetState extends State<BottomSheetDialogWidget> {
                       ),
                     ),
                   ),
-                  Column(
+                  Expanded(
+                    child: Column(
                     mainAxisSize: MainAxisSize.max,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding:
-                            EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 0.0, 0.0),
+                            EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 24.0, 0.0),
                         child: Text(
                           FFAppState().title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: FlutterFlowTheme.of(context)
                               .headlineSmall
                               .override(
@@ -141,6 +146,7 @@ class _BottomSheetDialogWidgetState extends State<BottomSheetDialogWidget> {
                         ),
                       ),
                     ],
+                  ),
                   ),
                 ],
               ),

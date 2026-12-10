@@ -11,6 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'albumsongoptions_model.dart';
 import '/custom_code/net_image.dart';
+import '/custom_code/actions/init_audio_player.dart';
 export 'albumsongoptions_model.dart';
 
 class AlbumsongoptionsWidget extends StatefulWidget {
@@ -75,23 +76,48 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
 
           final bottomSheetMaterialSongsRecord = snapshot.data!;
 
+          // Whether this user already has this song downloaded. Two equality
+          // filters, so no composite index is needed.
+          return StreamBuilder<List<DownloadsRecord>>(
+            stream: queryDownloadsRecord(
+              queryBuilder: (downloadsRecord) => downloadsRecord
+                  .where('user', isEqualTo: currentUserReference)
+                  .where('songUrl',
+                      isEqualTo: bottomSheetMaterialSongsRecord.songUrl),
+              singleRecord: true,
+            ),
+            builder: (context, downloadsSnapshot) {
+              final isDownloaded =
+                  bottomSheetMaterialSongsRecord.songUrl.isNotEmpty &&
+                      (downloadsSnapshot.data?.isNotEmpty ?? false);
+
+          // CR: soft translucent outline with a faint glow instead of a solid
+          // grey line; height follows content so a two-line title fits.
           return Container(
             width: double.infinity,
-            height: 340.0,
             decoration: BoxDecoration(
-              color: Color(0xB7040404),
+              color: Color(0xE6040404),
+              boxShadow: [
+                BoxShadow(
+                  blurRadius: 30.0,
+                  color: Color(0x26F1B2F0),
+                  offset: Offset(0.0, -6.0),
+                )
+              ],
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(50.0),
                 topRight: Radius.circular(50.0),
               ),
               border: Border.all(
-                color: Color(0xFF4B4B4B),
+                color: Color(0x26FFFFFF),
               ),
             ),
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 0.0),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 16.0),
               child: Column(
-                mainAxisSize: MainAxisSize.max,
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   SizedBox(
@@ -123,33 +149,30 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
                             ),
                           ),
                         ),
-                        Column(
+                        // CR: Expanded + maxLines so a long title wraps
+                        // instead of running off the right edge; smaller size.
+                        Expanded(
+                          child: Column(
                           mainAxisSize: MainAxisSize.max,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
                               padding: EdgeInsetsDirectional.fromSTEB(
-                                  16.0, 0.0, 0.0, 0.0),
+                                  16.0, 0.0, 24.0, 0.0),
                               child: Text(
                                 bottomSheetMaterialSongsRecord.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                                 style: FlutterFlowTheme.of(context)
                                     .headlineSmall
                                     .override(
                                       font: GoogleFonts.plusJakartaSans(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .headlineSmall
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .headlineSmall
-                                            .fontStyle,
+                                        fontWeight: FontWeight.w700,
                                       ),
+                                      fontSize: 18.0,
+                                      lineHeight: 1.2,
                                       letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .headlineSmall
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .headlineSmall
-                                          .fontStyle,
+                                      fontWeight: FontWeight.w700,
                                     ),
                               ),
                             ),
@@ -183,6 +206,7 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
                             ),
                           ],
                         ),
+                        ),
                       ],
                     ),
                   ),
@@ -191,6 +215,58 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
                     child: Divider(
                       thickness: 1.0,
                       color: Color(0xFF3F3F3F),
+                    ),
+                  ),
+                  // CR: "Add to queue" (the CR's "que" is a typo). Appends to
+                  // the live just_audio queue without interrupting playback.
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(24.0, 16.0, 12.0, 0.0),
+                    child: InkWell(
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      onTap: () async {
+                        if (!AudioManager.isInitialized) return;
+                        final added = await AudioManager.instance.addToQueue(
+                          SongData(
+                            songTitle: bottomSheetMaterialSongsRecord.title,
+                            coverUrl:
+                                bottomSheetMaterialSongsRecord.songCoverImage,
+                            authorName: bottomSheetMaterialSongsRecord.artist,
+                            duration: bottomSheetMaterialSongsRecord.duration,
+                            songUrl: bottomSheetMaterialSongsRecord.songUrl,
+                          ),
+                        );
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(added
+                              ? 'Added to queue'
+                              : 'Already in the queue'),
+                          duration: const Duration(seconds: 2),
+                        ));
+                      },
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.library_add_outlined,
+                            color: FlutterFlowTheme.of(context).primary,
+                            size: 30.0,
+                          ),
+                          Padding(
+                            padding:
+                                EdgeInsetsDirectional.fromSTEB(20.0, 0, 0, 0),
+                            child: Text(
+                              'Add to queue',
+                              style: FlutterFlowTheme.of(context)
+                                  .bodyLarge
+                                  .override(
+                                    font: GoogleFonts.manrope(),
+                                    letterSpacing: 0.0,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   Padding(
@@ -228,7 +304,11 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
                                         },
                                       ),
                                     });
-                                    Navigator.pop(context);
+                                    // CR: the sheet used to pop here, so it
+                                    // vanished the moment the user tapped and
+                                    // they never saw the change. Staying open
+                                    // lets the live stream flip this row to
+                                    // "Remove from favourites".
                                   },
                                   child: Row(
                                     mainAxisSize: MainAxisSize.max,
@@ -245,7 +325,7 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
                                         padding: EdgeInsetsDirectional.fromSTEB(
                                             20.0, 0.0, 0.0, 0.0),
                                         child: Text(
-                                          'Add to favorite',
+                                          'Add to favourites',
                                           style: FlutterFlowTheme.of(context)
                                               .bodyLarge
                                               .override(
@@ -299,7 +379,6 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
                                         },
                                       ),
                                     });
-                                    Navigator.pop(context);
                                   },
                                   child: Row(
                                     mainAxisSize: MainAxisSize.max,
@@ -316,7 +395,7 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
                                         padding: EdgeInsetsDirectional.fromSTEB(
                                             20.0, 0.0, 0.0, 0.0),
                                         child: Text(
-                                          'Remove from favorite',
+                                          'Remove from favourites',
                                           style: FlutterFlowTheme.of(context)
                                               .bodyLarge
                                               .override(
@@ -459,49 +538,55 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
                                 focusColor: Colors.transparent,
                                 hoverColor: Colors.transparent,
                                 highlightColor: Colors.transparent,
+                                // CR: this used to save FFAppState()'s
+                                // now-playing song, not the song this sheet
+                                // was opened for. It also ignored whether the
+                                // song was already downloaded, so a second tap
+                                // wrote a duplicate.
                                 onTap: () async {
+                                  if (isDownloaded) return;
                                   await DownloadsRecord.collection
                                       .doc()
                                       .set(createDownloadsRecordData(
-                                        songUrl: FFAppState().songurl,
-                                        songImage: FFAppState().coverImage,
-                                        songName: FFAppState().title,
+                                        songUrl: bottomSheetMaterialSongsRecord
+                                            .songUrl,
+                                        songImage:
+                                            bottomSheetMaterialSongsRecord
+                                                .songCoverImage,
+                                        songName: bottomSheetMaterialSongsRecord
+                                            .title,
                                         user: currentUserReference,
-                                        coverimage: FFAppState().PosterImage,
+                                        coverimage:
+                                            bottomSheetMaterialSongsRecord
+                                                .poster,
+                                        artist: bottomSheetMaterialSongsRecord
+                                            .artist,
+                                        duration: bottomSheetMaterialSongsRecord
+                                            .duration,
                                       ));
-                                  Navigator.pop(context);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Song saved successfully!',
-                                        style: TextStyle(
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryText,
-                                        ),
-                                      ),
-                                      duration: Duration(milliseconds: 4000),
-                                      backgroundColor:
-                                          FlutterFlowTheme.of(context)
-                                              .secondary,
-                                    ),
-                                  );
                                 },
                                 child: Row(
                                   mainAxisSize: MainAxisSize.max,
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
+                                    // CR: unpressed = outline arrow, as in the
+                                    // mockup; filled only once downloaded.
                                     Icon(
-                                      Icons.download_for_offline_rounded,
+                                      isDownloaded
+                                          ? Icons.download_for_offline_rounded
+                                          : Icons.download_rounded,
                                       color:
                                           FlutterFlowTheme.of(context).primary,
-                                      size: 30.0,
+                                      size: 28.0,
                                     ),
                                     Padding(
                                       padding: EdgeInsetsDirectional.fromSTEB(
                                           20.0, 0.0, 0.0, 0.0),
                                       child: Text(
-                                        'Download to phone',
+                                        isDownloaded
+                                            ? 'Downloaded to phone'
+                                            : 'Download to phone',
                                         style: FlutterFlowTheme.of(context)
                                             .bodyLarge
                                             .override(
@@ -539,6 +624,9 @@ class _AlbumsongoptionsWidgetState extends State<AlbumsongoptionsWidget> {
                 ],
               ),
             ),
+            ),
+          );
+            },
           );
         },
       ),

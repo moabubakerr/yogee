@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'index.dart'; // Imports other custom widgets
 
 import '/app_state.dart';
+import '/custom_code/tag_pill.dart';
 import 'dart:async';
 import '/custom_code/actions/init_audio_player.dart';
 
@@ -147,7 +148,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
       width: widget.width,
       height: widget.height,
       // Figma: the player sits directly on the page background.
-      padding: const EdgeInsets.symmetric(horizontal: 30),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -172,9 +173,25 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
             ),
           ),
 
+          // CR: category tags under the title, as on the mockup. Hidden when
+          // the song has none, so untagged tracks keep their spacing.
+          if (currentSong.tags.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final tag in currentSong.tags) TagPill(tag),
+                ].divide(const SizedBox(width: 6)),
+              ),
+            ),
+          ],
+
           const SizedBox(height: 16),
 
-          // ALBUM ART — Figma: a square with a 1.4px near-white stroke.
+          // ALBUM ART. CR: visibly rounded corners and a soft light outline.
+          // The stroke is a foreground decoration so the image cannot paint
+          // over it at the corners.
           Expanded(
             child: Align(
               alignment: Alignment.center,
@@ -182,10 +199,13 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                 aspectRatio: 1.0,
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  foregroundDecoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: const Color(0xFFFFF6F6),
-                      width: 1.4,
+                      color: const Color(0x66FFFFFF),
+                      width: 1.0,
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,

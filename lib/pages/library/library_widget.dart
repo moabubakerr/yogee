@@ -36,8 +36,13 @@ class _LibraryWidgetState extends State<LibraryWidget>
   static const _lavender = Color(0xFFC39FC2);
   static const _iconLavender = Color(0xFFC5A2C7);
   static const _accentPink = Color(0xFFFDC2FE);
-  static const _pillBorder = Color(0xC2D4D2D2);
+  // CR: outlines read too strong against the mockup. Soft white hairline.
+  static const _pillBorder = Color(0x1FFFFFFF);
   static const _cardGlow = Color(0x3DCAA6CC);
+  static const _softGlow = Color(0x1FCAA6CC);
+
+  // CR: all three tab icons the same optical size.
+  static const double _tabIconSize = 26.0;
 
   @override
   void initState() {
@@ -116,7 +121,7 @@ class _LibraryWidgetState extends State<LibraryWidget>
           ),
           borderRadius: BorderRadius.circular(9.0),
           border: Border.all(
-            color: selected ? Color(0xFFD4D2D2) : Color(0x70D4D2D2),
+            color: selected ? Color(0x66FFFFFF) : _pillBorder,
           ),
           boxShadow: selected
               ? [
@@ -146,10 +151,13 @@ class _LibraryWidgetState extends State<LibraryWidget>
               Text(
                 label,
                 textAlign: TextAlign.center,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
                 style: _manrope(
                   context,
-                  // 12, matching the Journal tab labels (was 10).
-                  size: 12.0,
+                  // CR: smaller than before, closer to the mockup.
+                  size: 11.0,
                   weight: FontWeight.w700,
                   color: selected ? Colors.black : Colors.white,
                 ),
@@ -161,16 +169,22 @@ class _LibraryWidgetState extends State<LibraryWidget>
     );
   }
 
+  /// Outline play triangle, the same asset the album page's "Play all" uses.
+  Widget _playOutlineIcon() => Image.asset(
+        'assets/images/Object.png',
+        width: 20.0,
+        fit: BoxFit.contain,
+      );
+
   Widget _actionPill(
     BuildContext context, {
-    required IconData icon,
-    required double iconSize,
+    required Widget icon,
     required String label,
     required Future<void> Function() onTap,
   }) {
     return Container(
       width: 148.0,
-      height: 37.0,
+      height: 44.0,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -189,8 +203,8 @@ class _LibraryWidgetState extends State<LibraryWidget>
         ),
         boxShadow: [
           BoxShadow(
-            color: _cardGlow,
-            blurRadius: 65.0,
+            color: _softGlow,
+            blurRadius: 24.0,
           )
         ],
       ),
@@ -204,16 +218,12 @@ class _LibraryWidgetState extends State<LibraryWidget>
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              color: _accentPink,
-              size: iconSize,
-            ),
+            icon,
             Text(
               label,
               style: _manrope(
                 context,
-                size: 12.0,
+                size: 14.0,
                 weight: FontWeight.w600,
                 color: Colors.white,
                 letterSpacing: 0.44,
@@ -222,6 +232,55 @@ class _LibraryWidgetState extends State<LibraryWidget>
           ].divide(SizedBox(width: 8.0)),
         ),
       ),
+    );
+  }
+
+  /// Fills in what a downloads document is missing from its song.
+  ///
+  /// CR: Downloads rows rendered with no title and no cover. Not a display
+  /// bug: the rows were saved without them. The track-options sheet
+  /// (albumsongoptions_widget.dart) saves FFAppState().title / PosterImage,
+  /// which are empty unless that song is the one already playing, and none of
+  /// the write sites saved artist or duration. Rather than leave every
+  /// existing download blank, look the song up by its URL (or `num`, which the
+  /// player's download button does save) and take the fields from there.
+  Widget _resolvedDownload(
+    DownloadsRecord download,
+    Widget Function(String title, String artist, String cover, String duration)
+        builder,
+  ) {
+    final complete = download.songName.isNotEmpty &&
+        download.coverimage.isNotEmpty &&
+        download.artist.isNotEmpty &&
+        download.duration.isNotEmpty;
+    final canLookUp = download.songUrl.isNotEmpty || download.hasNum();
+    if (complete || !canLookUp) {
+      return builder(
+        download.songName.isNotEmpty ? download.songName : 'Untitled track',
+        download.artist,
+        download.coverimage,
+        download.duration,
+      );
+    }
+    return StreamBuilder<List<SongsRecord>>(
+      stream: querySongsRecord(
+        queryBuilder: (songs) => download.songUrl.isNotEmpty
+            ? songs.where('songUrl', isEqualTo: download.songUrl)
+            : songs.where('num', isEqualTo: download.num),
+        singleRecord: true,
+      ),
+      builder: (context, snapshot) {
+        final song = snapshot.data?.firstOrNull;
+        String pick(String own, String? fromSong) =>
+            own.isNotEmpty ? own : (fromSong ?? '');
+        final title = pick(download.songName, song?.title);
+        return builder(
+          title.isNotEmpty ? title : 'Untitled track',
+          pick(download.artist, song?.artist),
+          pick(download.coverimage, song?.songCoverImage),
+          pick(download.duration, song?.duration),
+        );
+      },
     );
   }
 
@@ -295,9 +354,14 @@ class _LibraryWidgetState extends State<LibraryWidget>
                 alignment: AlignmentDirectional(0.0, 0.0),
                 child: Padding(
                   padding:
-                      // Same 16pt gutters as the Journal page (was 40/28,
-                      // which pushed everything inward and off-centre).
-                      EdgeInsetsDirectional.fromSTEB(16.0, 48.0, 16.0, 0.0),
+                      // CR: 24pt page gutters (16 sat too close to the screen
+                      // edge), and the logo starts below the status bar
+                      // instead of under it.
+                      EdgeInsetsDirectional.fromSTEB(
+                          24.0,
+                          MediaQuery.paddingOf(context).top + 16.0,
+                          24.0,
+                          0.0),
                   child: Column(
                     mainAxisSize: MainAxisSize.max,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -318,15 +382,16 @@ class _LibraryWidgetState extends State<LibraryWidget>
                             0.0, 16.0, 0.0, 12.0),
                         child: Align(
                           alignment: AlignmentDirectional(-1.0, 0.0),
-                          // Same title style as Journal and Courses
-                          // (headlineLarge, 32 / w800, full white).
+                          // CR: the mockup title is smaller and light, not
+                          // the 32 / w800 it was.
                           child: Text(
                             'Library',
                             style: FlutterFlowTheme.of(context)
                                 .headlineLarge
                                 .override(
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.6,
+                                  fontSize: 26.0,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: -0.3,
                                   fontStyle: FlutterFlowTheme.of(context)
                                       .headlineLarge
                                       .fontStyle,
@@ -341,24 +406,27 @@ class _LibraryWidgetState extends State<LibraryWidget>
                             context,
                             index: 0,
                             icon: FFIcons.kmmmmmmmmmmmmm,
-                            iconSize: 29.0,
+                            iconSize: _tabIconSize,
                             label: 'Playlists',
                           ),
                           _tabCard(
                             context,
                             index: 1,
                             icon: Icons.favorite,
-                            iconSize: 27.0,
+                            iconSize: _tabIconSize,
                             label: 'Favourites',
                           ),
                           _tabCard(
                             context,
                             index: 2,
-                            icon: Icons.download_sharp,
-                            iconSize: 23.0,
+                            // Mockup: arrow down into a tray.
+                            icon: Icons.save_alt_rounded,
+                            iconSize: _tabIconSize,
                             label: 'Downloads',
                           ),
-                        ].divide(SizedBox(width: 12.0)),
+                          // Fixed gap between fixed-width tiles, so every
+                          // gap is identical.
+                        ].divide(SizedBox(width: 14.0)),
                       ),
                       Expanded(
                         child: Column(
@@ -651,10 +719,9 @@ class _LibraryWidgetState extends State<LibraryWidget>
                                                       children: [
                                                         _actionPill(
                                                           context,
-                                                          icon: Icons
-                                                              .play_arrow_rounded,
-                                                          iconSize: 19.0,
-                                                          label: 'Play All',
+                                                          icon:
+                                                              _playOutlineIcon(),
+                                                          label: 'Play all',
                                                           onTap: () async {
                                                             FFAppState()
                                                                     .isPlaying =
@@ -699,9 +766,12 @@ class _LibraryWidgetState extends State<LibraryWidget>
                                                         ),
                                                         _actionPill(
                                                           context,
-                                                          icon: Icons
-                                                              .file_download_outlined,
-                                                          iconSize: 14.0,
+                                                          icon: Icon(
+                                                            Icons
+                                                                .file_download_outlined,
+                                                            color: _accentPink,
+                                                            size: 18.0,
+                                                          ),
                                                           label: 'All',
                                                           onTap: () async {},
                                                         ),
@@ -984,12 +1054,15 @@ class _LibraryWidgetState extends State<LibraryWidget>
                                                           MainAxisAlignment
                                                               .start,
                                                       children: [
+                                                        // CR: Downloads shows one
+                                                        // button only - there is
+                                                        // nothing left to download
+                                                        // here, so "All" is gone.
                                                         _actionPill(
                                                           context,
-                                                          icon: Icons
-                                                              .play_arrow_rounded,
-                                                          iconSize: 19.0,
-                                                          label: 'Play All',
+                                                          icon:
+                                                              _playOutlineIcon(),
+                                                          label: 'Play all',
                                                           onTap: () async {
                                                             FFAppState()
                                                                     .isPlaying =
@@ -1032,16 +1105,7 @@ class _LibraryWidgetState extends State<LibraryWidget>
                                                                     () {}));
                                                           },
                                                         ),
-                                                        _actionPill(
-                                                          context,
-                                                          icon: Icons
-                                                              .file_download_outlined,
-                                                          iconSize: 14.0,
-                                                          label: 'All',
-                                                          onTap: () async {},
-                                                        ),
-                                                      ].divide(SizedBox(
-                                                          width: 10.0)),
+                                                      ],
                                                     ),
                                                   ),
                                                   Expanded(
@@ -1166,126 +1230,109 @@ class _LibraryWidgetState extends State<LibraryWidget>
                                                                     safeSetState(
                                                                         () {}));
                                                               },
-                                                              child: Row(
-                                                                mainAxisSize:
-                                                                    MainAxisSize
-                                                                        .max,
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .start,
-                                                                children: [
-                                                                  Container(
-                                                                    width: 53.0,
-                                                                    height:
-                                                                        53.0,
-                                                                    decoration:
-                                                                        BoxDecoration(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              6.0),
-                                                                      border:
-                                                                          Border
-                                                                              .all(
-                                                                        color: Color(
-                                                                            0xFF979797),
+                                                              child:
+                                                                  _resolvedDownload(
+                                                                listViewDownloadsRecord,
+                                                                (title, artist,
+                                                                        cover,
+                                                                        duration) =>
+                                                                    Row(
+                                                                  children: [
+                                                                    Container(
+                                                                      width:
+                                                                          53.0,
+                                                                      height:
+                                                                          53.0,
+                                                                      decoration:
+                                                                          BoxDecoration(
+                                                                        borderRadius:
+                                                                            BorderRadius.circular(6.0),
+                                                                        border: Border.all(
+                                                                            color:
+                                                                                _pillBorder),
                                                                       ),
-                                                                    ),
-                                                                    child:
-                                                                        ClipRRect(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              5.0),
                                                                       child:
-                                                                          NetImage(
-                                                                        listViewDownloadsRecord
-                                                                            .coverimage,
-                                                                        width:
-                                                                            53.0,
-                                                                        height:
-                                                                            53.0,
-                                                                        fit: BoxFit
-                                                                            .cover,
+                                                                          ClipRRect(
+                                                                        borderRadius:
+                                                                            BorderRadius.circular(5.0),
+                                                                        child:
+                                                                            NetImage(
+                                                                          cover,
+                                                                          width:
+                                                                              53.0,
+                                                                          height:
+                                                                              53.0,
+                                                                          fit: BoxFit
+                                                                              .cover,
+                                                                        ),
                                                                       ),
                                                                     ),
-                                                                  ),
-                                                                  Expanded(
-                                                                    child:
-                                                                        Column(
-                                                                      mainAxisSize:
-                                                                          MainAxisSize
-                                                                              .min,
-                                                                      crossAxisAlignment:
-                                                                          CrossAxisAlignment
-                                                                              .start,
-                                                                      children:
-                                                                          [
-                                                                        Text(
-                                                                          listViewDownloadsRecord
-                                                                              .songName,
-                                                                          textAlign:
-                                                                              TextAlign.start,
-                                                                          maxLines:
-                                                                              1,
-                                                                          overflow:
-                                                                              TextOverflow.ellipsis,
-                                                                          style:
-                                                                              _manrope(
-                                                                            context,
-                                                                            size:
-                                                                                15.0,
-                                                                            weight:
-                                                                                FontWeight.w800,
-                                                                            color:
-                                                                                Colors.white,
-                                                                          ),
-                                                                        ),
-                                                                        Text(
-                                                                          listViewDownloadsRecord
-                                                                              .artist,
-                                                                          maxLines:
-                                                                              1,
-                                                                          overflow:
-                                                                              TextOverflow.ellipsis,
-                                                                          style:
-                                                                              _manrope(
-                                                                            context,
-                                                                            size:
-                                                                                12.5,
-                                                                            weight:
-                                                                                FontWeight.w300,
-                                                                            color:
-                                                                                _lavender,
-                                                                          ),
-                                                                        ),
-                                                                        Row(
-                                                                          mainAxisSize:
-                                                                              MainAxisSize.min,
-                                                                          children:
-                                                                              [
-                                                                            Icon(
-                                                                              Icons.arrow_circle_down,
-                                                                              color: _lavender,
-                                                                              size: 10.0,
+                                                                    Expanded(
+                                                                      child:
+                                                                          Column(
+                                                                        mainAxisSize:
+                                                                            MainAxisSize.min,
+                                                                        crossAxisAlignment:
+                                                                            CrossAxisAlignment.start,
+                                                                        children: [
+                                                                          Text(
+                                                                            title,
+                                                                            maxLines:
+                                                                                1,
+                                                                            overflow:
+                                                                                TextOverflow.ellipsis,
+                                                                            style:
+                                                                                _manrope(
+                                                                              context,
+                                                                              size: 15.0,
+                                                                              weight: FontWeight.w800,
+                                                                              color: Colors.white,
                                                                             ),
+                                                                          ),
+                                                                          if (artist
+                                                                              .isNotEmpty)
                                                                             Text(
-                                                                              listViewDownloadsRecord.duration,
+                                                                              artist,
+                                                                              maxLines: 1,
+                                                                              overflow: TextOverflow.ellipsis,
                                                                               style: _manrope(
                                                                                 context,
-                                                                                size: 10.0,
+                                                                                size: 12.5,
                                                                                 weight: FontWeight.w300,
-                                                                                color: Color(0x99FFFFFF),
+                                                                                color: _lavender,
                                                                               ),
                                                                             ),
-                                                                          ].divide(SizedBox(width: 5.0)),
-                                                                        ),
-                                                                      ].divide(SizedBox(
-                                                                              height: 2.0)),
+                                                                          Row(
+                                                                            mainAxisSize:
+                                                                                MainAxisSize.min,
+                                                                            children:
+                                                                                [
+                                                                              Icon(
+                                                                                Icons.arrow_circle_down,
+                                                                                color: _lavender,
+                                                                                size: 12.0,
+                                                                              ),
+                                                                              Text(
+                                                                                duration,
+                                                                                style: _manrope(
+                                                                                  context,
+                                                                                  size: 10.0,
+                                                                                  weight: FontWeight.w300,
+                                                                                  color: Color(0x99FFFFFF),
+                                                                                ),
+                                                                              ),
+                                                                            ].divide(SizedBox(width: 5.0)),
+                                                                          ),
+                                                                        ].divide(SizedBox(
+                                                                            height:
+                                                                                2.0)),
+                                                                      ),
                                                                     ),
-                                                                  ),
-                                                                  _moreButton(),
-                                                                ].divide(SizedBox(
-                                                                    width:
-                                                                        14.0)),
+                                                                    _moreButton(),
+                                                                  ].divide(SizedBox(
+                                                                      width:
+                                                                          14.0)),
+                                                                ),
                                                               ),
                                                             );
                                                           },

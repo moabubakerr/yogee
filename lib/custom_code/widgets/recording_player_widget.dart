@@ -147,6 +147,9 @@ class _RecordingPlayerWidgetState extends State<RecordingPlayerWidget> {
                       children: [
                         SliderTheme(
                           data: SliderTheme.of(context).copyWith(
+                            // CR: no inset, so the bar spans the same width
+                            // as the timestamps beneath it.
+                            padding: EdgeInsets.zero,
                             trackHeight: 2,
                             activeTrackColor: Colors.white,
                             inactiveTrackColor: Colors.white24,
@@ -192,17 +195,18 @@ class _RecordingPlayerWidgetState extends State<RecordingPlayerWidget> {
               );
             },
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // CR: skip icons smaller, closer to the mockup's circular "10".
               IconButton(
-                icon: const Icon(Icons.replay_10_rounded,
-                    color: Colors.white, size: 30),
+                icon: const Icon(Icons.replay_10,
+                    color: Colors.white, size: 24),
                 onPressed: () => _audio!.player.seek(
                     _audio!.player.position - const Duration(seconds: 10)),
               ),
-              const SizedBox(width: 15),
+              const SizedBox(width: 28),
               StreamBuilder<PlayerState>(
                 stream: _audio!.player.playerStateStream,
                 builder: (_, snapshot) {
@@ -211,27 +215,29 @@ class _RecordingPlayerWidgetState extends State<RecordingPlayerWidget> {
                     onTap: () => isPlaying
                         ? _audio!.player.pause()
                         : _audio!.player.play(),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white30),
-                      ),
-                      child: Icon(
-                        isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: primaryColor,
-                        size: 32,
+                    // CR: outline-style play button — a thin ring that is
+                    // bright at the top and fades out towards the bottom.
+                    child: CustomPaint(
+                      painter: const _FadingRingPainter(),
+                      child: SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: Icon(
+                          isPlaying
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                          color: primaryColor,
+                          size: 34,
+                        ),
                       ),
                     ),
                   );
                 },
               ),
-              const SizedBox(width: 15),
+              const SizedBox(width: 28),
               IconButton(
-                icon: const Icon(Icons.forward_10_rounded,
-                    color: Colors.white, size: 30),
+                icon: const Icon(Icons.forward_10,
+                    color: Colors.white, size: 24),
                 onPressed: () => _audio!.player.seek(
                     _audio!.player.position + const Duration(seconds: 10)),
               ),
@@ -241,4 +247,27 @@ class _RecordingPlayerWidgetState extends State<RecordingPlayerWidget> {
       ),
     );
   }
+}
+
+/// Thin circular outline that fades from white at the top to transparent at
+/// the bottom, matching the play/record buttons in the journal mockups.
+class _FadingRingPainter extends CustomPainter {
+  const _FadingRingPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x99FFFFFF), Color(0x00FFFFFF)],
+      ).createShader(rect);
+    canvas.drawCircle(rect.center, size.shortestSide / 2 - 0.6, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _FadingRingPainter oldDelegate) => false;
 }

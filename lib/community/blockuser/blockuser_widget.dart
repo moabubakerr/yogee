@@ -201,7 +201,7 @@ class _BlockuserWidgetState extends State<BlockuserWidget> {
                       onPressed: () async {
                         Navigator.pop(context);
                       },
-                      text: 'Cancle',
+                      text: 'Cancel',
                       options: FFButtonOptions(
                         width: 150.0,
                         height: 35.0,
