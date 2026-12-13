@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_widgets.dart';
 import '/journal/deletenote/deletenote_widget.dart';
 import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
+import '/custom_code/safe_insets.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -59,8 +60,11 @@ class _VoicenoteplayerWidgetState extends State<VoicenoteplayerWidget> {
       width: double.infinity,
       height: MediaQuery.sizeOf(context).height,
       child: Padding(
+        // CR round 2: the Meister logo was hidden under the status bar. This
+        // is a bottom sheet, where MediaQuery's top padding reads 0; use the
+        // real inset (see safe_insets.dart).
         padding: EdgeInsetsDirectional.fromSTEB(
-            24.0, MediaQuery.paddingOf(context).top + 16.0, 24.0, 0.0),
+            24.0, screenTopInset(context) + 16.0, 24.0, 0.0),
       child: Column(
         mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.start,

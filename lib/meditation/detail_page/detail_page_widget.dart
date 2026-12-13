@@ -96,8 +96,10 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                       child: Column(
                         mainAxisSize: MainAxisSize.max,
                         children: [
+                          // CR round 2 (Track info mockup): the cover runs
+                          // edge to edge with square corners.
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(8.0),
+                            borderRadius: BorderRadius.zero,
                             child: NetImage(
                               valueOrDefault<String>(
                                 stackAlbumsRecord.coverImage,
@@ -151,7 +153,7 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                 child: Padding(
                                   // CR: 24pt gutters, same as every page.
                                   padding: EdgeInsetsDirectional.fromSTEB(
-                                      24.0, 20.0, 24.0, 0.0),
+                                      24.0, 28.0, 24.0, 0.0),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.max,
                                     crossAxisAlignment:
@@ -162,18 +164,16 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
+                                          // CR round 2: Manrope ExtraBold ~26
+                                          // in the mockup (was the theme's
+                                          // Plus Jakarta headline).
                                           Text(
                                             stackAlbumsRecord.albumName,
                                             style: FlutterFlowTheme.of(context)
                                                 .headlineMedium
                                                 .override(
-                                                  font: GoogleFonts
-                                                      .plusJakartaSans(
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .headlineMedium
-                                                            .fontWeight,
+                                                  font: GoogleFonts.manrope(
+                                                    fontWeight: FontWeight.w800,
                                                     fontStyle:
                                                         FlutterFlowTheme.of(
                                                                 context)
@@ -181,12 +181,9 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                             .fontStyle,
                                                   ),
                                                   color: Colors.white,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .headlineMedium
-                                                          .fontWeight,
+                                                  fontSize: 26.0,
+                                                  letterSpacing: -0.3,
+                                                  fontWeight: FontWeight.w800,
                                                   fontStyle:
                                                       FlutterFlowTheme.of(
                                                               context)
@@ -194,32 +191,25 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                           .fontStyle,
                                                 ),
                                           ),
+                                          // CR round 2: light lavender, as in
+                                          // the mockup (was regular pink).
                                           Text(
                                             stackAlbumsRecord.artist,
                                             style: FlutterFlowTheme.of(context)
                                                 .bodyLarge
                                                 .override(
                                                   font: GoogleFonts.manrope(
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyLarge
-                                                            .fontWeight,
+                                                    fontWeight: FontWeight.w300,
                                                     fontStyle:
                                                         FlutterFlowTheme.of(
                                                                 context)
                                                             .bodyLarge
                                                             .fontStyle,
                                                   ),
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primary,
+                                                  color: Color(0xFFC39FC2),
+                                                  fontSize: 16.0,
                                                   letterSpacing: 0.0,
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyLarge
-                                                          .fontWeight,
+                                                  fontWeight: FontWeight.w300,
                                                   fontStyle:
                                                       FlutterFlowTheme.of(
                                                               context)
@@ -268,14 +258,18 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                               .fontStyle,
                                                     ),
                                               ),
+                                              // Mockup: a small disc, about
+                                              // the text's height.
                                               Icon(
                                                 Icons.play_circle,
                                                 color: Color(0xFFDAB3DC),
-                                                size: 24.0,
+                                                size: 16.0,
                                               ),
                                             ].divide(SizedBox(width: 4.0)),
                                           ),
-                                        ].divide(SizedBox(height: 8.0)),
+                                        // Mockup stacks title, artist and
+                                        // count tightly (was 8 apart).
+                                        ].divide(SizedBox(height: 2.0)),
                                       ),
                                       Builder(
                                         builder: (context) {
@@ -457,9 +451,11 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                           padding:
                                               EdgeInsetsDirectional.fromSTEB(
                                                   0.0, 10.0, 0.0, 0.0),
+                                          // CR round 2: 187 x 45 in the
+                                          // mockup (was 170 x 50).
                                           child: Container(
-                                            width: 170.0,
-                                            height: 50.0,
+                                            width: 187.0,
+                                            height: 45.0,
                                             decoration: BoxDecoration(
                                               gradient: LinearGradient(
                                                 colors: [
@@ -564,7 +560,7 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                         AlignmentDirectional(
                                                             0.0, 0.0),
                                                     child: Text(
-                                                      'Play all',
+                                                      'Play All',
                                                       style:
                                                           FlutterFlowTheme.of(
                                                                   context)
@@ -572,21 +568,23 @@ class _DetailPageWidgetState extends State<DetailPageWidget> {
                                                               .override(
                                                                 font: GoogleFonts
                                                                     .manrope(
-                                                                  fontWeight: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .titleSmall
-                                                                      .fontWeight,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
                                                                   fontStyle: FlutterFlowTheme.of(
                                                                           context)
                                                                       .titleSmall
                                                                       .fontStyle,
                                                                 ),
+                                                                color: Colors
+                                                                    .white,
+                                                                // ~20pt in the Track info mockup.
+                                                                fontSize: 20.0,
                                                                 letterSpacing:
-                                                                    0.0,
-                                                                fontWeight: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .titleSmall
-                                                                    .fontWeight,
+                                                                    0.3,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
                                                                 fontStyle: FlutterFlowTheme.of(
                                                                         context)
                                                                     .titleSmall

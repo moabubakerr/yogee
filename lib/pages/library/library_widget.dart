@@ -3,6 +3,7 @@ import '/backend/backend.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
+import '/meditation/albumsongoptions/albumsongoptions_widget.dart';
 import '/meditation/audioplayer/audioplayer_widget.dart';
 import '/meditation/secondaudioplayer/secondaudioplayer_widget.dart';
 import '/pages/nav/nav_widget.dart';
@@ -176,6 +177,49 @@ class _LibraryWidgetState extends State<LibraryWidget>
         fit: BoxFit.contain,
       );
 
+  /// CR: the Favourites "All" download pill had an empty onTap. It now saves
+  /// every liked song to Downloads, skipping ones already there (matched by
+  /// songUrl, as the per-song "Download to phone" option writes it).
+  Future<void> _downloadAllFavourites(BuildContext context) async {
+    final user = currentUserReference;
+    if (user == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    var added = 0;
+    try {
+      final favourites = await querySongsRecordOnce(
+        queryBuilder: (q) => q.where('liked_by', arrayContains: user),
+      );
+      final existing = await queryDownloadsRecordOnce(
+        queryBuilder: (q) => q.where('user', isEqualTo: user),
+      );
+      final have = existing.map((d) => d.songUrl).toSet();
+      for (final song in favourites) {
+        if (song.songUrl.isEmpty || have.contains(song.songUrl)) continue;
+        await DownloadsRecord.collection.doc().set(createDownloadsRecordData(
+              songUrl: song.songUrl,
+              songImage: song.songCoverImage,
+              songName: song.title,
+              user: user,
+              coverimage: song.poster,
+              artist: song.artist,
+              duration: song.duration,
+            ));
+        have.add(song.songUrl);
+        added++;
+      }
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not download favourites')),
+      );
+      return;
+    }
+    messenger.showSnackBar(SnackBar(
+      content: Text(added == 0
+          ? 'All favourites are already downloaded'
+          : 'Added $added favourite${added == 1 ? '' : 's'} to Downloads'),
+    ));
+  }
+
   Widget _actionPill(
     BuildContext context, {
     required Widget icon,
@@ -284,14 +328,46 @@ class _LibraryWidgetState extends State<LibraryWidget>
     );
   }
 
-  Widget _moreButton() => InkWell(
+  /// CR: the three dots in Favourites and Downloads did nothing (empty
+  /// onTap). They now open the same track-options sheet as the album page.
+  /// A download row stores no song reference, only `songUrl` / `num`, so the
+  /// song is looked up first.
+  Widget _moreButton(
+    BuildContext context, {
+    DocumentReference? song,
+    DownloadsRecord? download,
+  }) =>
+      InkWell(
         splashColor: Colors.transparent,
         focusColor: Colors.transparent,
         hoverColor: Colors.transparent,
         highlightColor: Colors.transparent,
-        onTap: () {},
+        onTap: () async {
+          var songRef = song;
+          if (songRef == null && download != null) {
+            if (download.songUrl.isEmpty && !download.hasNum()) return;
+            final found = await querySongsRecordOnce(
+              queryBuilder: (songs) => download.songUrl.isNotEmpty
+                  ? songs.where('songUrl', isEqualTo: download.songUrl)
+                  : songs.where('num', isEqualTo: download.num),
+              singleRecord: true,
+            );
+            songRef = found.firstOrNull?.reference;
+          }
+          if (songRef == null || !context.mounted) return;
+          await showModalBottomSheet(
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            context: context,
+            builder: (context) => Padding(
+              padding: MediaQuery.viewInsetsOf(context),
+              child: AlbumsongoptionsWidget(song: songRef),
+            ),
+          );
+        },
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(10.0, 10.0, 0.0, 10.0),
+          // Wider hit area: a 14pt icon with 10pt padding was hard to hit.
+          padding: EdgeInsetsDirectional.fromSTEB(14.0, 14.0, 4.0, 14.0),
           child: Icon(
             Icons.more_horiz,
             color: Color(0xFFD9D9D9),
@@ -773,7 +849,9 @@ class _LibraryWidgetState extends State<LibraryWidget>
                                                             size: 18.0,
                                                           ),
                                                           label: 'All',
-                                                          onTap: () async {},
+                                                          onTap: () =>
+                                                              _downloadAllFavourites(
+                                                                  context),
                                                         ),
                                                       ].divide(SizedBox(
                                                           width: 10.0)),
@@ -994,7 +1072,11 @@ class _LibraryWidgetState extends State<LibraryWidget>
                                                                               height: 2.0)),
                                                                     ),
                                                                   ),
-                                                                  _moreButton(),
+                                                                  _moreButton(
+                                                                    context,
+                                                                    song: listViewSongsRecord
+                                                                        .reference,
+                                                                  ),
                                                                 ].divide(SizedBox(
                                                                     width:
                                                                         14.0)),
@@ -1328,7 +1410,11 @@ class _LibraryWidgetState extends State<LibraryWidget>
                                                                                 2.0)),
                                                                       ),
                                                                     ),
-                                                                    _moreButton(),
+                                                                    _moreButton(
+                                                                      context,
+                                                                      download:
+                                                                          listViewDownloadsRecord,
+                                                                    ),
                                                                   ].divide(SizedBox(
                                                                       width:
                                                                           14.0)),

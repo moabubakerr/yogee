@@ -598,7 +598,9 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                         alignment: AlignmentDirectional(0.0, 0.0),
                         child: Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
-                              16.0, 52.0, 16.0, 0.0),
+                              // CR: more space between sections -- the
+                              // mockup has ~78pt between badge and tiles.
+                              16.0, 76.0, 16.0, 0.0),
                           // The design is absolute: 364pt wide, fixed gaps.
                           // Letting the halves flex would keep the block
                           // filling the screen but change the gap-to-card
@@ -1644,7 +1646,13 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                       ),
                     ]
                         .addToStart(SizedBox(height: 8.0))
-                        .addToEnd(SizedBox(height: 120.0)),
+                        // CR: "a lot of spacing at the bottom". The tall
+                        // spacer is only needed to clear the mini player;
+                        // otherwise just clear the Mediate orb (rises ~30).
+                        .addToEnd(SizedBox(
+                            height: context.watch<FFAppState>().miniplayer
+                                ? 120.0
+                                : 44.0)),
                   ),
                 ),
               ),

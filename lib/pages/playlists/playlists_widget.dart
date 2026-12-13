@@ -1,6 +1,8 @@
 import '/backend/backend.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/meditation/albumsongoptions/albumsongoptions_widget.dart';
+import '/meditation/playlistsetting/playlistoptions/playlistoptions_widget.dart';
 import '/meditation/secondaudioplayer/secondaudioplayer_widget.dart';
 import '/pages/nav/nav_widget.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
@@ -276,13 +278,25 @@ class _PlaylistsWidgetState extends State<PlaylistsWidget> {
                 ],
               ),
             ),
-            Padding(
-              padding:
-                  const EdgeInsetsDirectional.fromSTEB(10.0, 10.0, 0.0, 10.0),
-              child: const Icon(
-                Icons.more_horiz,
-                color: Color(0xFFD9D9D9),
-                size: 18.0,
+            // CR round 2: the dots were a bare icon with no tap handler. They
+            // now open the track-options sheet, as on the album page.
+            _tappable(
+              onTap: () => showModalBottomSheet(
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                context: context,
+                builder: (context) => Padding(
+                  padding: MediaQuery.viewInsetsOf(context),
+                  child: AlbumsongoptionsWidget(song: song.reference),
+                ),
+              ),
+              child: const Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(14.0, 14.0, 4.0, 14.0),
+                child: Icon(
+                  Icons.more_horiz,
+                  color: Color(0xFFD9D9D9),
+                  size: 18.0,
+                ),
               ),
             ),
           ],
@@ -402,6 +416,27 @@ class _PlaylistsWidgetState extends State<PlaylistsWidget> {
                                 ],
                               ),
                             ),
+                            // CR round 2: entry point for the Playlist options
+                            // sheet (change order / remove download / delete),
+                            // which was missing from the build.
+                            _tappable(
+                              onTap: () => showPlaylistOptions(
+                                context,
+                                playlist,
+                                onDeleted: () {
+                                  if (mounted) context.safePop();
+                                },
+                              ),
+                              child: const Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    12.0, 12.0, 0.0, 12.0),
+                                child: Icon(
+                                  Icons.more_horiz,
+                                  color: Color(0xFFD9D9D9),
+                                  size: 24.0,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 28.0),
@@ -445,7 +480,17 @@ class _PlaylistsWidgetState extends State<PlaylistsWidget> {
                             if (!snapshot.hasData) {
                               return _loader(context);
                             }
-                            final songs = snapshot.data!;
+                            // whereIn returns documents in id order; show them
+                            // in the playlist's saved order instead, so a
+                            // "Change order" edit is visible here.
+                            final order = playlist.songsnum;
+                            int rank(SongsRecord s) {
+                              final i = order.indexOf(s.num);
+                              return i < 0 ? order.length : i;
+                            }
+
+                            final songs = snapshot.data!.toList()
+                              ..sort((a, b) => rank(a).compareTo(rank(b)));
                             return Column(
                               children: [
                                 for (final song in songs)

@@ -5,9 +5,10 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/meditation/next/next_widget.dart';
+import '/pages/nav/nav_widget.dart';
+import '/custom_code/safe_insets.dart';
 import '/meditation/playlistsetting/addtoplaylist/addtoplaylist_widget.dart';
 import 'dart:ui';
-import '/custom_code/card_stroke.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -17,6 +18,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'audioplayer_model.dart';
 export 'audioplayer_model.dart';
+
+/// CR round 2: the download / like / playlist buttons used the dashboard's
+/// fading gradient stroke, which did not match the mockup. The mockup draws
+/// an even, thin grey outline all the way round a near-black tile.
+const _kActionButtonOutline = BoxDecoration(
+  borderRadius: BorderRadius.all(Radius.circular(6.0)),
+  border: Border.fromBorderSide(
+    BorderSide(color: Color(0x40FFFFFF), width: 1.0),
+  ),
+);
 
 class AudioplayerWidget extends StatefulWidget {
   const AudioplayerWidget({super.key});
@@ -99,10 +110,13 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                       alignment: AlignmentDirectional(1.0, -1.0),
                       // CR: the sheet is full-height, so a fixed 20pt put the
                       // logo under the status bar. Start below the safe area.
+                      // CR round 2: it still clashed with the status bar.
+                      // Inside a bottom sheet MediaQuery's top padding is 0,
+                      // so "safe area + 8" was just 8; see safe_insets.dart.
                       child: Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
                             0.0,
-                            MediaQuery.paddingOf(context).top + 8.0,
+                            screenTopInset(context) + 12.0,
                             24.0,
                             0.0),
                         child: Container(
@@ -336,8 +350,9 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                     ),
                     // CR: more room between the transport and these buttons,
                     // and a lighter glow (was blur 50 / spread 3).
+                    // CR round 2: 28 still too tight against the transport.
                     Padding(
-                      padding: EdgeInsetsDirectional.only(top: 28.0),
+                      padding: EdgeInsetsDirectional.only(top: 44.0),
                       child: Container(
                         decoration: BoxDecoration(
                           boxShadow: [
@@ -377,8 +392,7 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Container(
-                                  // Gradient fade stroke, same as the dashboard cards.
-                                  foregroundDecoration: const GradientStroke(radius: 5.0),
+                                  foregroundDecoration: _kActionButtonOutline,
                                   child: FlutterFlowIconButton(
                                     borderRadius: 5.0,
                                     buttonSize: 35.0,
@@ -427,8 +441,7 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                                         .contains(currentUserReference) ==
                                     false)
                                   Container(
-                                    // Gradient fade stroke, same as the dashboard cards.
-                                    foregroundDecoration: const GradientStroke(radius: 5.0),
+                                    foregroundDecoration: _kActionButtonOutline,
                                     child: FlutterFlowIconButton(
                                       borderRadius: 5.0,
                                       buttonSize: 35.0,
@@ -463,8 +476,7 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                                         .contains(currentUserReference) ==
                                     true)
                                   Container(
-                                    // Gradient fade stroke, same as the dashboard cards.
-                                    foregroundDecoration: const GradientStroke(radius: 5.0),
+                                    foregroundDecoration: _kActionButtonOutline,
                                     child: FlutterFlowIconButton(
                                       borderRadius: 5.0,
                                       buttonSize: 35.0,
@@ -496,8 +508,7 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                                     ),
                                   ),
                                 Container(
-                                  // Gradient fade stroke, same as the dashboard cards.
-                                  foregroundDecoration: const GradientStroke(radius: 5.0),
+                                  foregroundDecoration: _kActionButtonOutline,
                                   child: FlutterFlowIconButton(
                                     borderRadius: 5.0,
                                     buttonSize: 35.0,
@@ -536,12 +547,10 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                       alignment: AlignmentDirectional(0.0, 0.0),
                       child: Padding(
                         // CR: queue icon moved down, clear of the buttons
-                        // above; bottom padding keeps it off the home bar.
+                        // above. CR round 2: still too close to them; more
+                        // top room, and it now sits just above the footer.
                         padding: EdgeInsetsDirectional.fromSTEB(
-                            24.0,
-                            20.0,
-                            24.0,
-                            MediaQuery.paddingOf(context).bottom + 24.0),
+                            24.0, 32.0, 28.0, 0.0),
                         child: Row(
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -581,6 +590,8 @@ class _AudioplayerWidgetState extends State<AudioplayerWidget> {
                         ),
                       ),
                     ),
+                    // CR: the app footer was missing on the player.
+                    NavWidget(pageindex: 3, embeddedInSheet: true),
                   ],
                 ),
               ],

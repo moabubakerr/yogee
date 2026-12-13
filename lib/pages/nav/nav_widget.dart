@@ -5,7 +5,7 @@ import '/flutter_flow/flutter_flow_widgets.dart';
 import '/meditation/audioplayer/audioplayer_widget.dart';
 import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
-import '/custom_code/widgets/index.dart' as custom_widgets;
+import '/custom_code/mediate_crystal.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -45,9 +45,16 @@ class NavWidget extends StatefulWidget {
   const NavWidget({
     super.key,
     int? pageindex,
+    this.embeddedInSheet = false,
   }) : this.pageindex = pageindex ?? 1;
 
   final int pageindex;
+
+  /// CR: the full player and the queue show the app footer too. Both are
+  /// modal sheets, so when embedded there the bar hides the mini player (the
+  /// sheet already is the player) and closes the sheet before switching tab;
+  /// otherwise the new page would open underneath it.
+  final bool embeddedInSheet;
 
   @override
   State<NavWidget> createState() => _NavWidgetState();
@@ -77,9 +84,18 @@ class _NavWidgetState extends State<NavWidget> {
     super.dispose();
   }
 
+  /// Closes the sheet(s) this bar sits in, if any. Popped routes stay mounted
+  /// through their exit animation, so the `context.goNamed` that follows
+  /// still resolves the router.
+  void _leaveSheet() {
+    if (!widget.embeddedInSheet) return;
+    Navigator.of(context).popUntil((route) => route is! PopupRoute);
+  }
+
   @override
   Widget build(BuildContext context) {
     context.watch<FFAppState>();
+    final showMiniPlayer = FFAppState().miniplayer && !widget.embeddedInSheet;
 
     // Figma: the nav bar is a plain rectangle — no rounded top corners.
     return ClipRRect(
@@ -100,7 +116,7 @@ class _NavWidgetState extends State<NavWidget> {
         // player, which is what made it look detached. Measure to the bar the
         // user can actually see, not to its container.
         height: valueOrDefault<double>(
-          FFAppState().miniplayer ? 190.0 : 120.0,
+          showMiniPlayer ? 190.0 : 120.0,
           190.0,
         ),
         decoration: BoxDecoration(
@@ -109,7 +125,7 @@ class _NavWidgetState extends State<NavWidget> {
         ),
         child: Stack(
           children: [
-            if (FFAppState().miniplayer)
+            if (showMiniPlayer)
               Align(
                 alignment: AlignmentDirectional(0.0, -1.0),
                 child: Padding(
@@ -476,6 +492,7 @@ class _NavWidgetState extends State<NavWidget> {
                                                 onTap: () async {
                                                   FirebaseCrashlytics.instance.log(
                                                       'nav: tapping Dashboard tab');
+                                                  _leaveSheet();
                                                   try {
                                                     context.goNamed(
                                                         DashboardWidget
@@ -537,6 +554,7 @@ class _NavWidgetState extends State<NavWidget> {
                                                     FirebaseCrashlytics.instance
                                                         .log(
                                                             'nav: tapping Journal tab');
+                                                    _leaveSheet();
                                                     try {
                                                       context.goNamed(
                                                         JournalWidget.routeName,
@@ -623,6 +641,7 @@ class _NavWidgetState extends State<NavWidget> {
                                                     FirebaseCrashlytics.instance
                                                         .log(
                                                             'nav: tapping Community tab');
+                                                    _leaveSheet();
                                                     try {
                                                       context.goNamed(
                                                         CommunityWidget
@@ -693,6 +712,7 @@ class _NavWidgetState extends State<NavWidget> {
                                                 onTap: () async {
                                                   FirebaseCrashlytics.instance.log(
                                                       'nav: tapping Library tab');
+                                                  _leaveSheet();
                                                   try {
                                                     context.goNamed(
                                                       LibraryWidget.routeName,
@@ -775,6 +795,7 @@ class _NavWidgetState extends State<NavWidget> {
                                 onTap: () async {
                                   FirebaseCrashlytics.instance
                                       .log('nav: tapping Meditate tab');
+                                  _leaveSheet();
                                   try {
                                     context.goNamed(
                                       MeditationWidget.routeName,
@@ -858,15 +879,9 @@ class _NavWidgetState extends State<NavWidget> {
                                                         alignment:
                                                             AlignmentDirectional(
                                                                 0.0, 0.0),
-                                                        child: Container(
-                                                          width: 45.0,
-                                                          height: 45.0,
-                                                          child: custom_widgets
-                                                              .SpinningAssetImage(
-                                                            width: 45.0,
-                                                            height: 45.0,
-                                                          ),
-                                                        ),
+                                                        // CR: mockup crystal, not the spinning ring.
+                                                        child: MediateCrystal(
+                                                            size: 40.0),
                                                       ),
                                                     ),
                                                   ),

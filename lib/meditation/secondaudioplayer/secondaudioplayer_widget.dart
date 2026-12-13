@@ -5,6 +5,8 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/meditation/next/next_widget.dart';
+import '/pages/nav/nav_widget.dart';
+import '/custom_code/safe_insets.dart';
 import '/meditation/playlistsetting/addtoplaylist/addtoplaylist_widget.dart';
 import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
@@ -78,7 +80,17 @@ class _SecondaudioplayerWidgetState extends State<SecondaudioplayerWidget> {
             ),
           );
         }
-        List<SongsRecord> containerSongsRecordList = snapshot.data!;
+        // whereIn returns documents in id order; play them in the order the
+        // caller passed (the playlist's saved order), so "Change order" in
+        // Playlist options affects playback.
+        final order = widget.songs ?? const <int>[];
+        int rank(SongsRecord s) {
+          final i = order.indexOf(s.num);
+          return i < 0 ? order.length : i;
+        }
+
+        List<SongsRecord> containerSongsRecordList = snapshot.data!.toList()
+          ..sort((a, b) => rank(a).compareTo(rank(b)));
 
         return Container(
           width: double.infinity,
@@ -103,28 +115,35 @@ class _SecondaudioplayerWidgetState extends State<SecondaudioplayerWidget> {
                   children: [
                     Align(
                       alignment: AlignmentDirectional(1.0, -1.0),
+                      // CR round 2: the logo sat under the status bar (a
+                      // fixed 20pt inside a bottom sheet). Same treatment
+                      // and size as the main player (audioplayer_widget).
                       child: Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
-                            0.0, 20.0, 20.0, 0.0),
+                            0.0, screenTopInset(context) + 12.0, 24.0, 0.0),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8.0),
                           child: Image.asset(
                             'assets/images/Logo.png',
-                            width: 100.0,
-                            height: 100.0,
+                            width: 91.0,
+                            height: 91.0,
                             fit: BoxFit.cover,
                           ),
                         ),
                       ),
                     ),
-                    Container(
-                      width: double.infinity,
-                      height: 520.0,
+                    // Takes the leftover height (was a fixed 520) so the
+                    // footer added below cannot push the controls off a
+                    // short screen. Matches the main player.
+                    Expanded(
                       child: custom_widgets.MusicPlayerWidget(
                         width: double.infinity,
-                        height: 520.0,
+                        height: double.infinity,
                         playlist: containerSongsRecordList,
-                        initialIndex: containerSongsRecordList.firstOrNull!.num,
+                        // A list position, not a song `num`: passing the
+                        // first song's num started playback on whichever
+                        // track sat at that position (or the last, clamped).
+                        initialIndex: 0,
                         sliderThumbAssetPath:
                             'https://firebasestorage.googleapis.com/v0/b/yoogeeapp.firebasestorage.app/o/thumb.png?alt=media&token=e6577b33-e529-48be-8df3-6a94f5b68e16',
                       ),
@@ -445,8 +464,9 @@ class _SecondaudioplayerWidgetState extends State<SecondaudioplayerWidget> {
                     Align(
                       alignment: AlignmentDirectional(0.0, 0.0),
                       child: Padding(
+                        // CR round 2: more room above the queue icon.
                         padding: EdgeInsetsDirectional.fromSTEB(
-                            16.0, 6.0, 16.0, 0.0),
+                            24.0, 32.0, 28.0, 0.0),
                         child: Row(
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -486,6 +506,8 @@ class _SecondaudioplayerWidgetState extends State<SecondaudioplayerWidget> {
                         ),
                       ),
                     ),
+                    // CR: the app footer was missing on the player.
+                    NavWidget(pageindex: 3, embeddedInSheet: true),
                   ],
                 ),
               ],

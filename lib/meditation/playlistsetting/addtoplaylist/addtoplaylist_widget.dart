@@ -284,6 +284,37 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                                         ],
                                       ),
                                     ),
+                                    // CR: a playlist that already holds this
+                                    // song shows a tick instead of +; tapping
+                                    // the tick takes the song back out.
+                                    if (listViewPlaylistsRecord.songs
+                                        .contains(widget.song))
+                                      FlutterFlowIconButton(
+                                        borderRadius: 8.0,
+                                        buttonSize: 50.0,
+                                        icon: Icon(
+                                          Icons.check_rounded,
+                                          color: FlutterFlowTheme.of(context)
+                                              .primary,
+                                          size: 28.0,
+                                        ),
+                                        onPressed: () async {
+                                          await listViewPlaylistsRecord
+                                              .reference
+                                              .update({
+                                            ...mapToFirestore(
+                                              {
+                                                'songs': FieldValue.arrayRemove(
+                                                    [widget.song]),
+                                                'songsnum':
+                                                    FieldValue.arrayRemove(
+                                                        [rowSongsRecord.num]),
+                                              },
+                                            ),
+                                          });
+                                        },
+                                      )
+                                    else
                                     FlutterFlowIconButton(
                                       borderRadius: 8.0,
                                       buttonSize: 50.0,
@@ -291,9 +322,19 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                                         Icons.add_rounded,
                                         color: FlutterFlowTheme.of(context)
                                             .primary,
-                                        size: 36.0,
+                                        size: 28.0,
                                       ),
                                       onPressed: () async {
+                                        // CR: from the full player the
+                                        // "Added" dialog never appeared. This
+                                        // sheet's context is gone once it
+                                        // pops, so open the next one from the
+                                        // navigator's overlay, which outlives
+                                        // it.
+                                        final hostContext =
+                                            Navigator.of(context)
+                                                .overlay!
+                                                .context;
                                         await listViewPlaylistsRecord.reference
                                             .update({
                                           ...mapToFirestore(
@@ -310,12 +351,13 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                                             .update(createSongsRecordData(
                                           id: widget!.song?.id,
                                         ));
+                                        if (!context.mounted) return;
                                         Navigator.pop(context);
                                         await showModalBottomSheet(
                                           isScrollControlled: true,
-                                          backgroundColor: Colors.transparent,
+                                          backgroundColor: Color(0xC1000000),
                                           enableDrag: false,
-                                          context: context,
+                                          context: hostContext,
                                           builder: (context) {
                                             return Padding(
                                               padding: MediaQuery.viewInsetsOf(
@@ -328,7 +370,7 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                                               ),
                                             );
                                           },
-                                        ).then((value) => safeSetState(() {}));
+                                        );
                                       },
                                     ),
                                   ].divide(SizedBox(width: 8.0)),
@@ -352,12 +394,14 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                     hoverColor: Colors.transparent,
                     highlightColor: Colors.transparent,
                     onTap: () async {
+                      final hostContext =
+                          Navigator.of(context).overlay!.context;
                       Navigator.pop(context);
                       await showModalBottomSheet(
                         isScrollControlled: true,
                         backgroundColor: Color(0xB2000000),
                         enableDrag: false,
-                        context: context,
+                        context: hostContext,
                         builder: (context) {
                           return Padding(
                             padding: MediaQuery.viewInsetsOf(context),
@@ -366,7 +410,7 @@ class _AddtoplaylistWidgetState extends State<AddtoplaylistWidget> {
                             ),
                           );
                         },
-                      ).then((value) => safeSetState(() {}));
+                      );
                     },
                     child: Container(
                       decoration: BoxDecoration(),

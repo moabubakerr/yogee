@@ -167,7 +167,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
             currentSong.artist,
             style: const TextStyle(
               color: Color(0xFFC39FC2),
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: FontWeight.w300,
               letterSpacing: 0.2,
             ),

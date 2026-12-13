@@ -3,7 +3,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
-import '/custom_code/widgets/index.dart' as custom_widgets;
+import '/custom_code/mediate_crystal.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -717,15 +717,9 @@ class _NavBottomWidgetState extends State<NavBottomWidget> {
                                                     alignment:
                                                         AlignmentDirectional(
                                                             0.0, 0.0),
-                                                    child: Container(
-                                                      width: 40.0,
-                                                      height: 40.0,
-                                                      child: custom_widgets
-                                                          .SpinningAssetImage(
-                                                        width: 40.0,
-                                                        height: 40.0,
-                                                      ),
-                                                    ),
+                                                    // CR: mockup crystal, not the spinning ring.
+                                                    child: MediateCrystal(
+                                                        size: 36.0),
                                                   ),
                                                 ),
                                               ),

@@ -294,9 +294,14 @@ class _CreateplaylistWidgetState extends State<CreateplaylistWidget> {
 
                       return FFButtonWidget(
                         onPressed: () async {
+                          // Captured up front: after the pop below this
+                          // sheet's context and text controller are gone.
+                          final hostContext =
+                              Navigator.of(context).overlay!.context;
+                          final playlistName = _model.textController.text;
                           await PlaylistsRecord.collection.doc().set({
                             ...createPlaylistsRecordData(
-                              playlistName: _model.textController.text,
+                              playlistName: playlistName,
                               user: currentUserReference,
                             ),
                             ...mapToFirestore(
@@ -310,22 +315,24 @@ class _CreateplaylistWidgetState extends State<CreateplaylistWidget> {
                           await widget!.song!.update(createSongsRecordData(
                             id: widget!.song?.id,
                           ));
+                          if (!context.mounted) return;
+                          final song = widget.song!;
                           Navigator.pop(context);
                           await showModalBottomSheet(
                             isScrollControlled: true,
                             backgroundColor: Color(0xBC000000),
                             enableDrag: false,
-                            context: context,
+                            context: hostContext,
                             builder: (context) {
                               return Padding(
                                 padding: MediaQuery.viewInsetsOf(context),
                                 child: AddedtocreatedplaylistWidget(
-                                  playlist: _model.textController.text,
-                                  song: widget!.song!,
+                                  playlist: playlistName,
+                                  song: song,
                                 ),
                               );
                             },
-                          ).then((value) => safeSetState(() {}));
+                          );
                         },
                         text: 'Create',
                         options: FFButtonOptions(

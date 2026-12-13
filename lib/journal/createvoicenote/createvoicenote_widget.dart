@@ -203,18 +203,28 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                           ),
                           Align(
                             alignment: AlignmentDirectional(0.0, -1.0),
+                            // CR round 2 (REC / Record mode mockups, 393pt):
+                            // card sits ~39pt from the screen edges, is ~248pt
+                            // tall, and has a thin light outline with a soft
+                            // white halo.
                             child: Container(
+                              margin: EdgeInsets.symmetric(horizontal: 15.0),
                               width: double.infinity,
-                              height: 280.0,
+                              height: 248.0,
                               clipBehavior: Clip.antiAlias,
-                              // CR: soft outline, no heavy glow.
                               decoration: BoxDecoration(
-                                color: Color(0xAE000000),
-                                borderRadius: BorderRadius.circular(50.0),
+                                color: Colors.black,
+                                borderRadius: BorderRadius.circular(42.0),
                                 border: Border.all(
-                                  color: Color(0x1FFFFFFF),
+                                  color: Color(0x4DFFFFFF),
                                   width: 1.0,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    blurRadius: 40.0,
+                                    color: Color(0x1FFFFFFF),
+                                  ),
+                                ],
                               ),
                               child: Column(
                                 mainAxisSize: MainAxisSize.max,
@@ -222,13 +232,13 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                   Align(
                                     alignment: AlignmentDirectional(0.0, -1.0),
                                     child: Container(
-                                      // CR: narrower top bar.
-                                      height: 64.0,
+                                      // CR: narrower top bar (61 in mockup).
+                                      height: 61.0,
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
                                           colors: [
-                                            Color(0xFF392E39),
-                                            Color(0xFF544454)
+                                            Color(0xFF3A2F3A),
+                                            Color(0xFF4D404D)
                                           ],
                                           stops: [0.0, 1.0],
                                           begin:
@@ -251,7 +261,8 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                             ),
                                             child: Image.asset(
                                               'assets/images/Abstract_Shape_55_(white_on_transparent).png',
-                                              width: 64.0,
+                                              width: 53.0,
+                                              height: 61.0,
                                               fit: BoxFit.cover,
                                             ),
                                           ),
@@ -342,14 +353,18 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                   Expanded(
                                     child: Container(
                                       width: double.infinity,
+                                      // CR round 2: the mockup's body is a
+                                      // brighter lilac at the top, through
+                                      // deep purple, to black for the bottom
+                                      // ~quarter.
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
                                           colors: [
-                                            Color(0xFF5A3E70),
-                                            Color(0xFF2A1A35),
-                                            Color(0xFF0A0A0A),
+                                            Color(0xFF9466A6),
+                                            Color(0xFF3B2A50),
+                                            Colors.black,
                                           ],
-                                          stops: [0.0, 0.55, 1.0],
+                                          stops: [0.0, 0.5, 0.78],
                                           begin: AlignmentDirectional(0.0, -1.0),
                                           end: AlignmentDirectional(0.0, 1.0),
                                         ),
@@ -357,11 +372,12 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                       child: Stack(
                                         fit: StackFit.expand,
                                         children: [
-                                          // Transparent spacer to preserve the
-                                          // Stack's two-child structure without
-                                          // depending on the broken background
-                                          // asset (had white padding baked in).
-                                          SizedBox.expand(),
+                                          // The mockup's topographic contour
+                                          // texture. The asset has a white halo
+                                          // baked in around the card shape, so
+                                          // it is drawn oversized and clipped
+                                          // to its inner ~75% x 62%.
+                                          const _ContourTexture(),
                                           Align(
                                             alignment:
                                                 AlignmentDirectional(0.0, -1.0),
@@ -382,9 +398,10 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                     alignment:
                                                         AlignmentDirectional(
                                                             0.0, 0.0),
+                                                    // CR round 2: 34pt badge.
                                                     child: Container(
-                                                      width: 44.0,
-                                                      height: 44.0,
+                                                      width: 34.0,
+                                                      height: 34.0,
                                                       decoration: BoxDecoration(
                                                         gradient:
                                                             LinearGradient(
@@ -424,7 +441,7 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                                 ),
                                                                 color: Colors
                                                                     .white,
-                                                                fontSize: 13.0,
+                                                                fontSize: 11.0,
                                                                 letterSpacing:
                                                                     0.0,
                                                                 fontWeight:
@@ -457,7 +474,10 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                                     .titleLarge
                                                                     .fontStyle,
                                                           ),
-                                                          fontSize: 22.0,
+                                                          // CR round 2: ~18pt
+                                                          // (12.5pt cap height
+                                                          // in the mockup).
+                                                          fontSize: 18.0,
                                                           letterSpacing: 0.0,
                                                           fontWeight:
                                                               FontWeight.w800,
@@ -515,6 +535,11 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                                       .headlineSmall
                                                                       .fontStyle,
                                                                 ),
+                                                                // Mockup: heavy
+                                                                // white ~24pt.
+                                                                color: Colors
+                                                                    .white,
+                                                                fontSize: 24.0,
                                                                 letterSpacing:
                                                                     0.0,
                                                                 fontWeight:
@@ -653,31 +678,18 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                         // button with a soft
                                                         // fading outline.
                                                         child: _RecordButton(
+                                                          // CR round 2: 24pt
+                                                          // dot, grey -> pink
+                                                          // left to right.
                                                           inner: Container(
-                                                              width: 38.0,
-                                                              height: 38.0,
+                                                              width: 24.0,
+                                                              height: 24.0,
                                                               decoration:
                                                                   BoxDecoration(
                                                                 shape: BoxShape
                                                                     .circle,
                                                                 gradient:
-                                                                    LinearGradient(
-                                                                  colors: [
-                                                                    Color(
-                                                                        0xFFE5C9F0),
-                                                                    FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .primary,
-                                                                  ],
-                                                                  begin:
-                                                                      AlignmentDirectional(
-                                                                          0.0,
-                                                                          -1.0),
-                                                                  end:
-                                                                      AlignmentDirectional(
-                                                                          0.0,
-                                                                          1.0),
-                                                                ),
+                                                                    _kRecordGradient,
                                                               ),
                                                             ),
                                                           ),
@@ -767,33 +779,16 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
                                                           safeSetState(() {});
                                                         },
                                                         child: _RecordButton(
+                                                          // CR round 2: 18pt
+                                                          // square-cornered
+                                                          // stop, as mocked.
                                                           inner: Container(
-                                                              width: 24.0,
-                                                              height: 24.0,
+                                                              width: 18.0,
+                                                              height: 18.0,
                                                               decoration:
                                                                   BoxDecoration(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            6.0),
                                                                 gradient:
-                                                                    LinearGradient(
-                                                                  colors: [
-                                                                    Color(
-                                                                        0xFFE5C9F0),
-                                                                    FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .primary,
-                                                                  ],
-                                                                  begin:
-                                                                      AlignmentDirectional(
-                                                                          0.0,
-                                                                          -1.0),
-                                                                  end:
-                                                                      AlignmentDirectional(
-                                                                          0.0,
-                                                                          1.0),
-                                                                ),
+                                                                    _kRecordGradient,
                                                               ),
                                                             ),
                                                           ),
@@ -826,9 +821,48 @@ class _CreatevoicenoteWidgetState extends State<CreatevoicenoteWidget> {
   }
 }
 
-/// Record / stop button: a 64px ring whose outline fades from white at the
-/// top to transparent at the bottom (CR: soft outline, not a solid one),
-/// with [inner] (dot or square) centred inside.
+/// Record dot / stop square fill in the mockup: lilac-grey on the left to
+/// pale pink on the right.
+const _kRecordGradient = LinearGradient(
+  begin: Alignment.centerLeft,
+  end: Alignment.centerRight,
+  colors: [Color(0xFFBDAEC0), Color(0xFFFFC6FF)],
+);
+
+/// Topographic contour lines over the card body, from
+/// voicerecordingbackground.png. That asset is the whole card body *plus* a
+/// white glow margin (~11% left/right, ~15% top, ~19% bottom). Drawing it
+/// oversized and centred inside a ClipRect keeps only the textured interior.
+/// Low opacity: the gradient underneath carries the colour; this adds lines.
+class _ContourTexture extends StatelessWidget {
+  const _ContourTexture();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => ClipRect(
+        child: OverflowBox(
+          maxWidth: constraints.maxWidth / 0.74,
+          maxHeight: constraints.maxHeight / 0.6,
+          child: Opacity(
+            opacity: 0.55,
+            child: Image.asset(
+              'assets/images/voicerecordingbackground.png',
+              fit: BoxFit.fill,
+              width: constraints.maxWidth / 0.74,
+              height: constraints.maxHeight / 0.6,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Record / stop button: a ring whose outline fades from white at the top to
+/// transparent at the bottom (CR: soft outline, not a solid one), with
+/// [inner] (dot or square) centred inside. CR round 2: 49pt, as in the
+/// mockup (was 64).
 class _RecordButton extends StatelessWidget {
   const _RecordButton({required this.inner});
 
@@ -839,8 +873,8 @@ class _RecordButton extends StatelessWidget {
     return CustomPaint(
       painter: const _FadingRingPainter(),
       child: SizedBox(
-        width: 64.0,
-        height: 64.0,
+        width: 49.0,
+        height: 49.0,
         child: Center(child: inner),
       ),
     );

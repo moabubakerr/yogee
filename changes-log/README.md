@@ -9,6 +9,7 @@ Written and updated by the `changes-log` skill
 
 | Date | Entry | Covers |
 |---|---|---|
+| 2026-12-13 | [CR round 2: player, queue, playlists, journal](2026-12-13-cr-round-2-player-playlists-journal.md) | Sheet top-inset bug, add-to-playlist dialog + tick, footer in player/queue, Playlist options/reorder, Library ⋯, REC card, Journal +, Track info |
 | 2026-08-20 | [Dashboard & Meditate UI pass, iOS simulator CI](2026-08-20-dashboard-meditation-ui.md) | Shortcut block scaling, carousel height, album grid cell extent, `AlbumCard` + `TagPill` (incl. `selectatag` fold), `UI_PREVIEW` build, Codemagic iOS |
 
 ## Conventions

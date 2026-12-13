@@ -106,13 +106,15 @@ class _JournalWidgetState extends State<JournalWidget>
                           children: [
                             Text(
                               'Journal',
-                              // Light weight at 30, as in the mockup; the
-                              // w800/32 version read too bold and large
-                              // (CR: Journal 2).
+                              // Light weight, as in the mockup; the w800/32
+                              // version read too bold and large (CR: Journal
+                              // 2). CR round 2: measured off the mockup
+                              // ("Journal" is ~76pt wide, ~17pt cap height)
+                              // the size is ~25, not 30.
                               style: FlutterFlowTheme.of(context)
                                   .headlineLarge
                                   .override(
-                                    fontSize: 30.0,
+                                    fontSize: 25.0,
                                     fontWeight: FontWeight.w300,
                                     letterSpacing: 0.0,
                                     fontStyle: FlutterFlowTheme.of(context)
@@ -120,7 +122,6 @@ class _JournalWidgetState extends State<JournalWidget>
                                         .fontStyle,
                                   ),
                             ),
-                            SizedBox(width: 12.0),
                             InkWell(
                               splashColor: Colors.transparent,
                               focusColor: Colors.transparent,
@@ -149,28 +150,44 @@ class _JournalWidgetState extends State<JournalWidget>
                                   },
                                 ).then((value) => safeSetState(() {}));
                               },
-                              child: Container(
-                                width: 36.0,
-                                height: 36.0,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: FlutterFlowTheme.of(context).primary,
-                                    width: 2.0,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      blurRadius: 12.0,
-                                      color: Color(0x33D4B8E8),
-                                      offset: Offset(0.0, 0.0),
-                                      spreadRadius: 1.0,
+                              // CR round 2: the + was much bigger and heavier
+                              // than the mockup's (36pt circle, 2pt stroke,
+                              // glow, chunky Material glyph). The mockup has a
+                              // ~16pt thin outlined circle with a hairline +,
+                              // ~5pt from the word. The glyph is drawn as two
+                              // bars because Material's add icon is too bold
+                              // at this size. Padding keeps a 36pt tap target.
+                              child: Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    5.0, 10.0, 10.0, 10.0),
+                                child: Container(
+                                  width: 16.0,
+                                  height: 16.0,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color:
+                                          FlutterFlowTheme.of(context).primary,
+                                      width: 1.2,
                                     ),
-                                  ],
-                                ),
-                                child: Icon(
-                                  Icons.add_rounded,
-                                  color: FlutterFlowTheme.of(context).primary,
-                                  size: 22.0,
+                                  ),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Container(
+                                        width: 8.0,
+                                        height: 1.2,
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                      ),
+                                      Container(
+                                        width: 1.2,
+                                        height: 8.0,
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
